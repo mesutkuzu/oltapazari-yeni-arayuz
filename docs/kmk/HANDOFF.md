@@ -6,6 +6,8 @@ Son güncelleme: **29 Kasım 2026, Europe/Istanbul**. Bu dosya güncel durumun b
 
 ## Şu anki durum
 
+**Sunucuya dokunmayan yeni seçenek:** [Tarayıcı önizlemesi](BROWSER-PREVIEW.md) üreticisi ve DOM izolasyon testleri hazır; eklenti henüz kurulmadı. Gerçek KMK motorunun ürettiği sayfaya tasarımı yalnız yerel Chrome'da uygular. Sunucudaki önizleme sorununun çözüldüğü veya ayrı test veritabanı olduğu anlamına gelmez. Bu yöntem için eklenen son ortak JS yapılandırma alternatifi sunucuya yüklenmedi; aşağıdaki dosya hash'leri aktarım anının kaydıdır.
+
 - Kullanıcı tüm yeni tasarımı yalnız [üçüncü temanın önizlemesine](https://www.oltapazari.com.tr/preview?oltapazariyeni) aktarmayı yetkilendirdi. Aktif tema değişimi yetkilendirilmedi. Normal müşteri deneyimi kapsamda; satıcı yönetimi sonraya bırakıldı.
 - Üçüncü tema oluşturuldu: **Oltapazarı — Yeni Tasarım**, dosya tanımlayıcısı **`oltapazariyeni`**. Kart pasif bırakıldı. Mevcut `Oltapazarı` / `progressive` ve `Oltapazarı (Kopya)` / `kopya` kartları etkinleştirilmedi/değiştirilmedi.
 - Yeni CSS ve JS üçüncü temanın kendi dosya klasörüne kaydedildi. Üç özgün fotoğraf aynı klasöre yüklendi. **Dosya aktarımı, bağımsız önizleme izolasyonunun kanıtı değildir.**

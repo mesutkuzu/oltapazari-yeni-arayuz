@@ -16,7 +16,9 @@
     "test:server": "python3 checks/kmk_server.py",
     "test:helper": "python3 checks/deepseek_helper.py",
     "helper:status": "python3 scripts/deepseek_helper.py status",
-    "package:kmk": "python3 scripts/kmk_package.py"
+    "package:kmk": "python3 scripts/kmk_package.py",
+    "preview:browser:build": "python3 scripts/kmk_browser_preview.py",
+    "test:browser": "python3 scripts/kmk_browser_preview.py && node checks/kmk-browser-preview.cjs"
   },
   "devDependencies": {
     "jsdom": "^27.4.0"

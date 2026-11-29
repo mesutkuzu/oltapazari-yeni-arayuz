@@ -1,7 +1,7 @@
 /* KMK progressive presentation enhancement. No fetch, storage, cart or account API. */
 (() => {
   'use strict';
-  const themeScript=document.currentScript;
+  const themeScript=document.currentScript||document.querySelector('script[data-op-theme-config]');
   const imageOverrides={};
   ['hero-coast-v1.jpg','hero-lake-v1.jpg','hero-boat-v1.jpg'].forEach((name,index)=>{const url=themeScript?.getAttribute('data-hero-'+(index+1));if(url)imageOverrides[name]=url;});
   const assetBase=new URL('../img/oltapazari/',themeScript?.src||new URL('/theme/progressive/js/oltapazari-v2.js',location.href)).href;

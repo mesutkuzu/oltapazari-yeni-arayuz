@@ -4,6 +4,8 @@ Son araştırma: **29 Kasım 2026**, Europe/Istanbul. **Önce [güncel oturum de
 
 ## Nereden başlanır?
 
+Sunucuyu değiştirmeden gerçek KMK sayfasında çalışma seçeneği: [yerel Chrome tasarım önizlemesi](BROWSER-PREVIEW.md). Hazırlık ve DOM testleri tamam; kurulum/gerçek tarayıcı kabulü bekliyor.
+
 1. [Bilgi tabanı](KNOWLEDGE.md): doğrulanmış panel alanları, tema yetenekleri, değişkenler, sınırlamalar ve kaynaklar.
 2. [Uygulama planı](DEPLOYMENT.md): paket dosyaları, panelde karşılığı, etkinleştirme ve geri alma.
 3. [Kabul durumu](ACCEPTANCE.md): tamamlanan işler ve üretime hazır olmayı engelleyen açıklar.
