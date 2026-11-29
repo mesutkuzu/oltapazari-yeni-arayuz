@@ -123,3 +123,21 @@ Son doğrulamalar: `kmk-theme.cjs` 316 kaynak sözleşmesi; `kmk-home.cjs` jest/
 **Açık sınır:** Canlı KMK JavaScript’i, kopya tema ID 8 izolasyonu, dolu sepet/ödeme, gerçek iOS/Android cihaz testi ve panel dosya yükleme bu yerel refactor ile tamamlanmış sayılmaz. Üretim onayı yoktur.
 
 DeepSeek üç bileşen için uygulanabilir taslak üretti; ana ajan kapsamı düzeltti ve CUA ile inceledi. Son ek inceleme çıktı sınırında kesildi; tam denetim veya test sonucu sayılmadı. Ayrıntı `docs/development/DEEPSEEK.md` içinde. Bu çalışma üretim onayı değildir; gerçek KMK çalışma zamanı, tema izolasyonu, gerçek cihaz ve açık kaynak adresleriyle ilgili yukarıdaki maddeler sürer.
+
+## Üçüncü pasif tema aktarım kontrolü — 29 Kasım 2026
+
+Kullanıcının önceki yetkilendirmesiyle `oltapazariyeni` / “Oltapazarı — Yeni Tasarım” oluşturuldu. Etkin tema ve mevcut kopya üzerinde kaydetme yapılmadı. Yeni tema etkinleştirilmedi. Bu, ayrı veritabanlı bir test ortamı değildir.
+
+- Yalnız üçüncü temanın `css/style.css` dosyası panel editöründe değiştirildi. Önceki içerik `.local/kmk/new-theme-backup/css/style.css` içinde korunuyor; otomatik KMK sürüm geçmişi varsayılmıyor.
+- Sunucudan geri okunan CSS kaynakla birebir değil: UTF-8 özel karakterleri bazı yorumlarda ve iki eksi işareti kuralında bozuldu (`−` → `âˆ’`). Bu aktarım kabul edilmedi; düzeltilip tekrar doğrulanmadan hazır sayılmaz.
+- Üçüncü temanın `component/main.js` dosyası sunucudan okundu ve önceki yedekle birebir aynı bulundu (SHA-256 `9c785f76cd89a386a3eac3713d06b4fca9da2ea86d6d86adcb7616984d465e46`). Yeni JavaScript henüz kaydedilmedi.
+- Normal site, anonim GET ile HTTP 200 ve “Olta Pazarı” başlığı döndürdü; yanıtta `/theme/oltapazariyeni/`, `oltapazari-v2.css` veya `oltapazari-v2.js` bağlantısı yoktu. Bu sınırlı kontrol tüm alışveriş işlevlerinin doğrulandığı anlamına gelmez.
+- Tam aktarım ve gerçek KMK önizleme kabulü açık. Kullanıcının bu turda sağladığı AGENTS.md talimatı gereği ilave panel yükleme/kaydetme yapılmadı; yalnız salt okunur kontrol yapıldı.
+
+## Son aktarım ve geri alma doğrulaması — 29 Kasım 2026
+
+Bu kayıt önceki “henüz JavaScript aktarılmadı” durumunu günceller. CSS karakter aktarımı düzeltildi; üçüncü tema CSS/JS kaynakla tam bayt eşitliğiyle doğrulandı. Üç görsel WebP olarak yüklendi. Güncel yollar/hash'ler [HANDOFF.md](HANDOFF.md) içinde.
+
+Header eki gerçek önizlemede `op-v2`, tek header ve tek arama formuyla çalıştı; ancak oturumsuz normal ana sayfa yanıtında da `/theme/oltapazariyeni/` include'u bulundu. **İzolasyon kabulü başarısız.** Özgün başlık kopyası ek olmadan geri kaydedildi. Son anonim GET: HTTP 200, `#search-form` mevcut, yeni tema include'u yok. Fotoğraflar henüz gerçek tarayıcıda doğru URL/görünümle kabul edilmedi; eski JPG yolları 200×200 yer tutucu döndürdü. Önizleme tamamlandı veya kusursuz geçişe hazır denmez.
+
+Bu tur: `node checks/kmk-theme.cjs` 316 kaynak sözleşmesi geçti; `node checks/kmk-home.cjs` ASCII güvenli ortak JS ve görsel override desteğiyle geçti. Bu kontroller canlı ödeme/oturum uyumu veya gerçek cihaz kabulü yerine geçmez.

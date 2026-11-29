@@ -1,6 +1,6 @@
 # KMK tasarım ve prototip çalışma dosyaları
 
-Son araştırma: **29 Kasım 2026**, Europe/Istanbul. Üretimde hiçbir değişiklik yapılmadı.
+Son araştırma: **29 Kasım 2026**, Europe/Istanbul. **Önce [güncel oturum devri ve panel rehberini](HANDOFF.md) okuyun.** Üçüncü pasif temaya dosyalar aktarıldı; header bağlantısının normal siteye de yansıdığı görülünce ek geri alındı. Güvenli KMK önizleme bağlantısı henüz tamamlanmadı.
 
 ## Nereden başlanır?
 

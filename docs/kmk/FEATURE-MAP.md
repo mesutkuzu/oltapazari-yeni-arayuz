@@ -81,3 +81,7 @@ Kurallar:
 - Hero Area bloğu snippet ile güncellenene kadar yerel önizleme fallback hero kullanır.
 - Canlı KMK JavaScript’i, gerçek sepet/ödeme, Ajax yenilemeleri ve gerçek iOS/Android cihaz testi bu yerel çalışmanın kanıtı değildir.
 - Misafir mobilde Favorilerim ve Hesabım aynı giriş sayfasına gider; bu bir özellik kaybı değildir, ancak oturum sonrası hedeflerin ayrışması ayrıca UX kararıdır.
+
+## 8. Üçüncü tema aktarımı ve ortak header bulgusu
+
+29 Kasım'da `oltapazariyeni` adlı üçüncü pasif tema oluşturuldu; dosya yönetimi, yükleyici dönüşümleri, gerçek dosya yolları ve geri alma [HANDOFF.md](HANDOFF.md) içinde. Header eki yeni tema ayarından kaydedildiğinde normal site yanıtında da görüldü ve kaldırıldı. Bu alan tema kartı pasif diye izole kabul edilmez. Yeni tasarımın güvenli KMK önizleme bağlantısı açık iş olarak kalır.

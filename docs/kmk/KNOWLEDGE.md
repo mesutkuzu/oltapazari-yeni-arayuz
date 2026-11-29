@@ -2,6 +2,12 @@
 
 29 Kasım 2026. Bu belge tek seferlik kesin şartname değildir: tasarım kararından önce ilgili gözlem güncellenir. Resmî doküman, kurulu panel ve kamusal HTML ayrı kanıt türleridir.
 
+## Güncel aktarım bulgusu — önce bunu oku
+
+[Oturum devri ve panel rehberi](HANDOFF.md) 29 Kasım'daki üçüncü tema aktarımının güncel kaydıdır. `oltapazariyeni` dosya alanı ayrı oluşturuldu, CSS/JS geri okunup kaynakla birebir doğrulandı, üç JPG KMK tarafından WebP ve yeni adlara dönüştürüldü. Font uzantıları reddedildi; font/lisans ortak CSS içinde tutuluyor.
+
+**Header Özelleştir alanına eklenen yeni dosya bağlantıları normal siteye de yansıdı; ek geri alındı.** Pasif tema kartı ve ayrı dosya URL'si ayar izolasyonunu kanıtlamaz. Aşağıdaki ilk inceleme kayıtları bu yeni kanıtı geçersiz kılmaz. Güvenli önizleme yükleme noktası hâlâ açık; global header'a yeniden ekleme yapılmaz.
+
 ## Kurulumda doğrudan gözlenenler
 
 Yönetim adresi: `https://apps.kmk.net.tr/panelModules/businessC2C/`. Açık Chrome oturumu salt okunur incelendi. Alt bilgi **KMK Assist v2.08.5700** gösterdi. Bu, platformun tüm modüllerinin aynı sürümde olduğunu kanıtlamaz.

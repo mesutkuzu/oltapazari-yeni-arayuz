@@ -76,16 +76,14 @@
   function previewCountdowns(){
     const parse=(value)=>{const m=String(value||'').match(/^(\d{4})[\/.-](\d{1,2})[\/.-](\d{1,2})[ T](\d{1,2}):(\d{2})(?::(\d{2}))?/);if(!m)return null;const d=new Date(+m[1],+m[2]-1,+m[3],+m[4],+m[5],+(m[6]||0));return isNaN(d)?null:d;};
     document.querySelectorAll('.product .limit-offer[data-end]').forEach(el=>{
-      if(el.querySelector('.county-days')){
-        const target=parse(el.dataset.end),left=target?target-Date.now():-1;
-        if(left<=0){el.style.display='none';return;}
-        const values=[Math.floor(left/86400000),Math.floor(left/3600000)%24,Math.floor(left/60000)%60,Math.floor(left/1000)%60];
-        ['.county-days','.county-hours','.county-minutes','.county-seconds'].forEach((selector,index)=>{const node=el.querySelector(selector);if(node)node.textContent=String(values[index]);});
-        return;
+      const target=parse(el.dataset.end),left=target?target-Date.now():-1;
+      if(left<=0){el.style.display='none';return;}
+      if(!el.querySelector('.county-days')){
+        el.innerHTML='<span class="county-days-wrapper first"><span class="county-days loaded"></span></span><span class="county-hours-wrapper separator-left"><span class="county-hours loaded"></span></span><span class="county-minutes-wrapper separator-left"><span class="county-minutes loaded"></span></span><span class="county-seconds-wrapper separator-left last"><span class="county-seconds loaded"></span></span><div class="clearfix"></div><span class="county-label-days">gün</span><span class="county-label-hours">saat</span><span class="county-label-minutes">dak</span><span class="county-label-seconds">san</span>';
+        el.classList.add('op-countdown');el.classList.remove('op-countdown-empty');el.dataset.opPreviewCountdown='true';
       }
-      const target=parse(el.dataset.end);if(!target||target<=Date.now()){el.style.display='none';return;}
-      el.innerHTML='<span class="county-days-wrapper first"><span class="county-days loaded">31</span></span><span class="county-hours-wrapper separator-left"><span class="county-hours loaded">18</span></span><span class="county-minutes-wrapper separator-left"><span class="county-minutes loaded">23</span></span><span class="county-seconds-wrapper separator-left last"><span class="county-seconds loaded">51</span></span><div class="clearfix"></div><span class="county-label-days">gün</span><span class="county-label-hours">saat</span><span class="county-label-minutes">dak</span><span class="county-label-seconds">san</span>';
-      el.classList.add('op-countdown');el.classList.remove('op-countdown-empty');el.dataset.opPreviewCountdown='true';
+      const values=[Math.floor(left/86400000),Math.floor(left/3600000)%24,Math.floor(left/60000)%60,Math.floor(left/1000)%60];
+      ['.county-days','.county-hours','.county-minutes','.county-seconds'].forEach((selector,index)=>{const node=el.querySelector(selector);if(node)node.textContent=String(values[index]);});
     });
   }
   previewCountdowns();setInterval(previewCountdowns,1000);

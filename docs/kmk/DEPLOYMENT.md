@@ -1,53 +1,43 @@
-# KMK paneline uygulama ve geri alma
+# KMK paketleme, önizleme ve geri alma
 
-Bu belge uygulanabilir dosya eşlemesini açıklar; mevcut kullanıcı talebi yalnız hazırlıktır. Henüz dosya yükleme, tema kopyalama, kaydetme veya etkinleştirme yapılmadı. [Açık kabul maddeleri](ACCEPTANCE.md) kapanmadan üretime hazır denmez.
+Güncel panel adımları, gerçek dosya yolları, içerik hash'leri ve açık işler **[HANDOFF.md](HANDOFF.md)** içindedir. [Kabul durumu](ACCEPTANCE.md) tam geçişe hazır değildir.
 
-## Paketi oluşturma
+## Yetki ve hedef
+
+Kullanıcı yeni tasarımın yalnız üçüncü pasif `oltapazariyeni` temasına aktarılmasını istedi. Etkin `progressive` ve mevcut `kopya` teması, ortak CMS blokları ve aktif tema seçimi korunur. Bir tema dosya klasörünün ayrı olması, ayarların veya işlem verilerinin ayrı olduğu anlamına gelmez.
+
+## Paket üretme
 
 ```sh
-python3 scripts/kmk_package.py --theme-id progressive
+python3 scripts/kmk_package.py --theme-id oltapazariyeni --editor-files
 ```
 
-`kmk/release/candidate-<hash>.zip` oluşur. Arşiv, KMK'nin otomatik tema içe aktarma formatı olarak sunulmaz. `manifest.json` her dosyanın hedefini ve SHA-256 özetini içerir. Kopya temanın gerçek tanımlayıcısı doğrulandığında aynı komut o tanımlayıcıyla çalıştırılır. `progressive` bu hesapta gözlenen etkin tema yoludur; kopyaya ait olduğu varsayılmaz.
+`kmk/release/candidate-<hash>/` ve aynı adlı ZIP oluşur. Bu arşiv KMK'nin otomatik içe aktarma formatı değildir; araç yayın yapmaz. Hash hem hedef tema tanımlayıcısına hem dosya içeriklerine bağlıdır. Manifest her hedefin SHA-256 değerini taşır. `--editor-files`, mevcut `progressive` ve `kopya` hedeflerini reddeder.
 
-| Paket dosyası | Panelde hedef |
+| Ortak kaynak | Üçüncü temada hedef |
 |---|---|
-| `theme-files/css/oltapazari-v2.css` | İlgili temanın `css/` klasörü |
-| `theme-files/js/oltapazari-v2.js` | İlgili temanın `js/` klasörü |
-| `theme-files/fonts/op-dm-sans-*.woff2` | İlgili temanın `fonts/` klasörü |
-| `theme-files/img/oltapazari/hero-*-v1.jpg` | Üç özgün slider görseli; ilgili temanın `img/oltapazari/` klasörü |
-| `theme-files/fonts/DM-Sans-OFL.txt` | Font lisansı; fontlarla birlikte tutulur |
-| `header-append.html` | Doğrulanmış temaya özgü ortak header sonuna **eklenir** |
+| `kmk/theme/oltapazari.css` | `/theme/oltapazariyeni/css/style.css` |
+| `kmk/theme/oltapazari.js` | `/theme/oltapazariyeni/component/main.js` |
+| `assets/home/hero-*-v1.jpg` | Yeni temanın `img/oltapazari/` klasörü; yükleyici yeni WebP adları üretir |
 
-Kaynak CSS/JS pakete değiştirilmeden kopyalanır. Font yolları CSS'ye göre `../fonts/` olduğundan yerel ve panel klasör yapısında aynı çözülür. Orijinal KMK `style.css`, jQuery, Bootstrap ve `main.js` dosyalarının üzerine yazılmaz. Yakalanan HTML, anonim hesap şablonları, laboratuvar, mock işlem, JSON katalog veya eski bağımsız demo üretime girmez.
+CSS/JS yerel önizlemeyle birebir aynı dosyalardır. Font ve OFL lisansı CSS içine gömülüdür; ayrı WOFF2/TXT yüklemesi desteklenmedi. ASCII güvenli kaçışlar panelde karakter bozulmasını önler; Türkçe ekran metni kaybolmaz. Yerel simülasyon, laboratuvar, özel HTML, müşteri örnekleri, katalog JSON'u ve yakalanmış KMK vendor betikleri pakete alınmaz.
 
-## Panel yolu
+## Dosya aktarımı
 
-Gözlenen erişim: **Ayarlar → Tema Ayarları → tema kartı (…) → Tema bileşenlerini düzenle**. Doğru tema tanımlayıcısı ekranda kontrol edilir. Dosya yöneticisinden klasör seçilir; ayrı isimli dosyalar yüklenir. Yükleme araçları görülmüş olsa da bu çalışmada font uzantısı kabulü veya dosya yazma denenmedi.
+**Ayarlar → Tema Ayarları → yeni tema (…) → Tema bileşenlerini düzenle**. Yönetici başlığında `Tema: oltapazariyeni` doğrulanır. Önce ilgili yeni tema dosyası yedeklenir; sonra dosyayı seç → Düzenle → tüm içeriği değiştir → Kaydet. Aynı adlı dosya aynı klasörde değiştirilir; otomatik sürüm geçmişi yok varsayılır. Etkin temanın çekirdek dosyaları değiştirilmez.
 
-Header alanı: **Tema ayarlarını düzenle → Genel Ayarlar → Header Özelleştir → Genel Üst Başlık**. Önce mevcut HTML dışa alınır. Ek, mevcut HTML'in sonuna konur; `%headerMainLogo%`, `%headerMainSearch%` ve diğer mevcut işaretler korunur. Mağaza için ayrı header seçeneği varsa aynı ekin o şablonda gerekip gerekmediği incelenir; iki kez yüklenmez. JavaScript tekrar çalıştırmaya karşı korunur.
+Her kayıttan sonra kamusal hedef URL salt okunur indirilip ortak kaynakla bayt eşitliği karşılaştırılır. Kuyruktaki “Tamamlandı” veya editördeki “Kaydedildi” tek başına kabul değildir. Önbellek nedeniyle yeni içerik hash/sürümü kullanılmalıdır.
 
-Alternatif olarak Site Ayarları → Eklentiler, kod ve yerleşim alanları sunabilir. Bu global alanın kopya temayı sınırlayabildiği kanıtlanmadan kullanılmaz. Etkin temayı etkilemeden çalışma yapılabildiği doğrulanmadıysa panelde değişiklik yapılmaz.
+Görsel yükleyici JPG'yi WebP'ye çevirir ve adını değiştirir. Dosya → İncele ekranından gerçek URL alınır. HTTP 200'e ek olarak MIME türü, piksel boyutu ve fotoğrafın kendisi kontrol edilir; eksik JPG adresi 200×200 yer tutucu döndürebilir. JS üzerindeki `data-hero-1/2/3` eşlemesi dönüşen adları destekler.
 
-## Geçiş sırası
+## Bloke yükleme noktası
 
-1. Etkin tema tanımlayıcısı, header HTML'i ve değişecek dosyalar yerel yedeklenir; tarih ve hash kaydedilir. Tema ayarı ekranının başlangıç değerleri de alınır.
-2. Mevcut kopyanın gerçek ID'si ve ayrılığı belirlenir. `Diğer Ayarlar`ın ortak olduğu unutulmaz. Önizleme bağlantısı bir test veritabanı sayılmaz.
-3. Kullanıcı geçiş istediğinde ve izolasyon doğrulandığında ayrı aday dosyalar yüklenir; yalnız doğrulanmış şablona eklenir.
-4. Özgün KMK betikleriyle masaüstü/mobil kritik senaryolar çalıştırılır. Arama önerisi, filtre/sıralama, ürün seçenekleri, galeri, favori, sepet adet/güncelleme, oturum ve satıcı bağlantıları kontrol edilir. Gerçek ödeme son adımı kullanıcıya bırakılır.
-5. Aktif tema geçişi veya header eki, doğrulanmış kurulum yöntemine göre uygulanır. Önbellek davranışı gözlenir; otomatik bakım/temizleme düğmeleri gereksiz çalıştırılmaz.
-6. Yeni bir anonim oturum ve mevcut oturumla ana sayfa/kategori/ürün/sepet tekrar görülür. SEO adresleri, canonical, robots ve yapılandırılmış veriler korunur.
+**Header Özelleştir → Genel Üst Başlık** alanı yeni tema ayarından kaydedilse de ek normal siteye yansıdı. Ek geri alındı ve normal site yanıtında artık bulunmadığı doğrulandı. Bu alana yeniden CSS/JS ekleme yapılmaz. Paket `header-append.html` dosyası yalnız incelenecek taslaktır; uygulanacak talimat değildir. Site Ayarları/Eklentiler veya ortak içerik blokları da izole alternatif diye varsayılmaz.
 
-## Geri alma
+Önce KMK'de gerçek tema kapsamı doğrulanmalı: `oltapazariyeni` dosya kimliği, `progressive` türü, header ayarının kapsamı ve `/preview?oltapazariyeni` içindeki `default.asp` seçimi ayrı kanıt gerektirir. Gerekirse KMK desteğine sorulacak kesin soru HANDOFF.md'de hazırdır. Kullanıcı istemeden destek mesajı gönderilmez.
 
-Eklenen include bloğunu kaldırıp önceki header HTML'ini geri yüklemek yeni sunum katmanını durdurur. Gerekirse önceki etkin temaya dönülür. Ayrı isimli dosyalar özgün dosyaların üzerine yazmadığından geri alma için çekirdek dosya onarmak gerekmez. Kaydırma/menü gibi istemci düzenlemelerinin temizlenmesi için sayfa yenilenir. Ürün, sipariş, stok veya hesap verisi bu paket tarafından değiştirilmez.
+## Geri alma ve kontrol
 
-## Yeni araştırma gerekebilecek noktalar
+Eklenen include bloğu varsa önceki **tam** header geri yüklenir; kesilmiş AX metni tam yedek sayılmaz. Başlık eski içeriğine döndürüldü. Yeni temanın değişmiş dosyalarının öncekileri `.local/kmk/new-theme-backup/` içindedir; yalnız gerekirse bu temanın dosyaları eski içerikle değiştirilir. Dosyaların sunucuda kalması tek başına temayı etkinleştirmez.
 
-Tema kopyasının dosya ve header izolasyonu; kurulumda CSS/JS ekleme için en uygun son yükleme noktası; font yükleme kabulü; farklı mağaza header'ı; Ajax ile yenilenen düğümlerin yeni sunum katmanına uyumu; eski carousel betiğinin ölçüleri. Bu noktalar tahminle tamamlanmış sayılmaz.
-
-## Yeni vitrinin yükleme ayrıntısı
-
-Üç fotoğraf da paketin parçasıdır. JS, kendi `src` adresinden tema kökünü türetir; kopya tema kimliği dosyaya sabitlenmez. Slider, kaynak ana sayfa banner/kategori yapısı tanındığında kurulur; özgün banner ve hedefleri daha aşağıda kalır. Bu sürümde slider metinleri ortak sunum JS'inde tanımlıdır; KMK Banner Yönetimi'ne kaydedilmiş kayıtlar oldukları iddia edilmez. Kaynak ürün, kategori, av türü ve satıcı verileri CMS/KMK'den gelir.
-
-Yerel `simulation.js`, `presentation.js`, yakalanmış kütüphaneler, kataloğun JSON'u ve temizlenmiş sepet şablonu yüklenmez. Üretimde galeri, oturum, favori, sepet, arama ve ödeme davranışının sahibi mevcut KMK'dir. Önizleme deneme alışverişi bu motorun kabul testi yerine geçmez.
+Normal site oturumsuz GET ile HTTP 200 dönmeli, özgün başlık/arama formu bulunmalı ve `/theme/oltapazariyeni/` bağlantısı içermemelidir. Üçüncü kart pasif kalır. Gerçek KMK arama, varyant, filtre, galeri, sepet ve hesap davranışı ile mobil/masaüstü görünüm kabul edilmeden; kullanıcı “olmuş” demeden etkin tema geçişi yapılmaz.

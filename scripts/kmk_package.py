@@ -12,32 +12,35 @@ ROOT = Path(__file__).resolve().parents[1]
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--theme-id',default='progressive')
+    parser.add_argument('--editor-files',action='store_true',help='Use existing files in an isolated theme when the uploader rejects code/font files')
     args=parser.parse_args()
     if not re.fullmatch(r'[a-zA-Z0-9_-]+',args.theme_id):raise SystemExit('Invalid theme identifier')
+    if args.editor_files and args.theme_id in ['progressive','kopya']:raise SystemExit('Editor mode is only for the new isolated theme; existing themes are protected')
     files={
         'css/oltapazari-v2.css':ROOT/'kmk/theme/oltapazari.css',
         'js/oltapazari-v2.js':ROOT/'kmk/theme/oltapazari.js',
-        'fonts/op-dm-sans-latin.woff2':ROOT/'assets/fonts/dm-sans-latin.woff2',
-        'fonts/op-dm-sans-latin-ext.woff2':ROOT/'assets/fonts/dm-sans-latin-ext.woff2',
-        'fonts/DM-Sans-OFL.txt':ROOT/'assets/fonts/DM-Sans-OFL.txt',
     }
+    if args.editor_files:
+        files={'css/style.css':files['css/oltapazari-v2.css'],'component/main.js':files['js/oltapazari-v2.js']}
     for name in ['hero-coast-v1.jpg','hero-lake-v1.jpg','hero-boat-v1.jpg']:
         files['img/oltapazari/'+name]=ROOT/'assets/home'/name
     hashes={name:hashlib.sha256(source.read_bytes()).hexdigest() for name,source in files.items()}
-    version=hashlib.sha256(json.dumps(hashes,sort_keys=True).encode()).hexdigest()[:12]
+    version=hashlib.sha256(json.dumps({'targetTheme':args.theme_id,'files':hashes},sort_keys=True).encode()).hexdigest()[:12]
     release=ROOT/'kmk/release'/('candidate-'+version)
     release.mkdir(parents=True,exist_ok=True)
     for name,source in files.items():
         dest=release/'theme-files'/name;dest.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(source,dest)
-    snippet=f'''<!-- Olta Pazarı theme candidate {version}. Append; preserve all existing KMK variables. -->
-<link rel="stylesheet" href="/theme/{args.theme_id}/css/oltapazari-v2.css?v={version}">
-<script src="/theme/{args.theme_id}/js/oltapazari-v2.js?v={version}" defer></script>
+    css_file='css/style.css' if args.editor_files else 'css/oltapazari-v2.css'
+    js_file='component/main.js' if args.editor_files else 'js/oltapazari-v2.js'
+    snippet=f'''<!-- Candidate {version}: do not use the shared Header Customize field. Verify theme-only isolation first. -->
+<link rel="stylesheet" href="/theme/{args.theme_id}/{css_file}?v={version}">
+<script src="/theme/{args.theme_id}/{js_file}?v={version}" defer></script>
 '''
     (release/'header-append.html').write_text(snippet)
-    manifest={'version':version,'targetTheme':args.theme_id,'status':'candidate; live compatibility not yet approved',
+    manifest={'version':version,'targetTheme':args.theme_id,'status':'candidate; isolated preview binding unresolved; do not apply header snippet','mode':'isolated-theme-editor' if args.editor_files else 'separate-files','fonts':'DM Sans and OFL license embedded in shared CSS',
         'files':[{'source':'theme-files/'+name,'target':'/theme/'+args.theme_id+'/'+name,'sha256':value} for name,value in hashes.items()],
-        'activation':'Append header-append.html to the existing verified theme-specific header. No existing placeholder is replaced.',
-        'rollback':'Remove the appended include block; restore original header and prior theme if needed.',
+        'activation':'BLOCKED: Header Customize affected the normal storefront in this installation. Do not append this snippet there. A theme-only binding must be independently verified first.',
+        'rollback':'Restore the exact pre-change header if any include was added. Restore backed-up files only inside the new theme if required. Do not toggle the active theme.',
         'excluded':['offline runtime','captured HTML','personal fixtures','mock commerce','independent demo','KMK vendor libraries']}
     (release/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2))
     (release/'README.txt').write_text('ADAY PAKET — YAYIN YAPILMADI\n\nÖnce docs/kmk/DEPLOYMENT.md ve ACCEPTANCE.md okunmalı.\nTema dosyaları yerel önizlemeyle byte byte aynıdır.\nBu arşiv bir KMK otomatik içe aktarma formatı değildir. Dosyalar manifestteki konumlarına panelden yüklenir.\nEtkinleştirme öncesi kopya tema izolasyonu ve KMK özgün betikleriyle uyum doğrulanmalıdır.\n')

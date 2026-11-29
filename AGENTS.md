@@ -1,6 +1,7 @@
 # Olta Pazarı çalışma kuralları
 
-- Kullanıcının mevcut talebi hazırlık ve yerel prototiptir. Şimdilik KMK paneline dosya yükleme, ayar kaydetme, tema etkinleştirme veya canlı site değişikliği yapma.
+- Kullanıcı son mesajında tüm tasarımın `https://www.oltapazari.com.tr/preview?oltapazariyeni` önizlemesine aktarılmasını yeniden açıkça istedi. Bu izin yalnız yeni pasif tema dosyaları ve kendi header alanını kapsar; bu kapsamdaki panel yükleme/kaydetme yasağı kaldırılmıştır.
+- Kullanıcı 29 Kasım'da mevcut iki temayı değiştirmeden üçüncü pasif tema oluşturulmasını ve yeni tasarımın oraya aktarılmasını yetkilendirdi. Yeni tema `oltapazariyeni` / “Oltapazarı — Yeni Tasarım”dır. Yalnız bu temaya özel olduğu doğrulanmış dosya alanlarında çalış; Header Özelleştir denemesi ortak çıktıya yansıdığı için geri alındı, bu alana yeniden include kaydetme; aktif `Oltapazarı` ve mevcut `Oltapazarı (Kopya)` kayıtlarını, ortak Progressive dosyalarını/ayarlarını ve ortak içerik bloklarını değiştirme. Yeni temayı etkinleştirme. Kapsamı belirsiz bir kaydetme/yükleme işlemi yapma.
 - Güncel kullanıcı tercihleri: ilk repodaki sadelik; mevcut KMK işleyişine dokunmadan mümkün olan en iyi kullanım deneyimi; hiçbir mevcut hizmeti veya gerekli bağlantıyı kaybetmeme.
 - Güncel aşama yalnız normal müşteri deneyimidir. Kullanıcı mağaza/satıcı ekranlarını sonraya bıraktı; bu aşamada satıcı girişi isteme veya satıcı ekranlarını kapsam engeli sayma.
 - Önce `docs/kmk/README.md`, `docs/kmk/KNOWLEDGE.md` ve `docs/kmk/ACCEPTANCE.md` oku. Bulguları yeni kanıtla güncelle. Belgede eksik bilgi varsa resmî KMK kaynağına veya salt okunur panel incelemesine dön.
@@ -19,3 +20,5 @@
 - Kullanıcı DeepSeek yardımcı kullanımını yetkilendirdi. Yalnız seçilen kamusal kod parçaları için `scripts/deepseek_helper.py` kullanılabilir; sonuçlar ana ajan tarafından doğrulanır. Anahtar/özel kaynak gönderilmez, tekrar döngüsü açılmaz.
 - Sliderda ok, duraklatma veya otomatik geçiş istenmiyor; parmak/mouse kaydırma ve klavye kullanılacak. Hizmet alanları küçük ve ikonlu olmalı.
 - Mobilde hesap/sepet/kategoriler alt navigasyonda birer kez bulunur; üstte tekrar edilmez. Masaüstünde mağaza/marka/rehber ana menüde, satıcı girişi üst yardımcı satırda kalır. Sol sütun yalnız kategori ağacıdır. Tüm widgetlar gerçek tarayıcıda tek tek incelenir; yalnız taşma/sözleşme testi görsel kabul sayılmaz.
+
+- 29 Kasım aktarımında `Header Özelleştir → Genel Üst Başlık` eki normal siteye de yansıdı ve geri alındı. Bu alan pasif tema kartında olsa da izole kabul edilmez; yeniden global include ekleme. Yeni tema dosyalarının ayrı olması ayar izolasyonunu kanıtlamaz. Önce `docs/kmk/HANDOFF.md` güncel durumunu oku; gerçek önizleme yükleme izolasyonu henüz açık.
