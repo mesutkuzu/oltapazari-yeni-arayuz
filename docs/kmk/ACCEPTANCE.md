@@ -6,11 +6,11 @@ Güncel kullanıcı kapsamı: yalnız normal müşteri deneyimi. Mağaza/satıc�
 
 ## Hazırlananlar
 
-- Repo `codex/kmk-prototype` dalında yerel olarak açıldı; ana dal / GitHub Pages yayını değiştirilmedi.
+- Repo `main` dalında yerel olarak açıldı; eski bağımsız demo kaldırıldı. GitHub Pages yalnız tanıtım/durak sayfasıdır; canlı KMK paneli ve oltapazari.com.tr değiştirilmedi.
 - KMK tema ayarları, header HTML alanları, gerçek değişkenler ve dosya yöneticisi salt okunur incelendi.
 - Resmî tema, site ayarları, blok, banner ve sayfa dokümanları araştırıldı; kaynaklar bilgi tabanına işlendi.
-- 310 kamusal sayfa durumu ve 921 varlık için tekrar çalıştırılabilir yakalama aracı hazırlandı.
-- Kullanıcının açtığı alıcı oturumundan yedi hesap alanı salt okunur incelendi; kişisel değerleri temizlenmiş yedi düzen örneği yalnız yerelde tutuluyor.
+- 316 kamusal sayfa durumu ve 1.817 varlık için tekrar çalıştırılabilir yakalama aracı hazırlandı.
+- Kullanıcının açtığı alıcı oturumundan yedi hesap alanı salt okunur incelendi; kişisel değerleri temizlenmiş sekiz düzen örneği (yedi hesap + sepet) yalnız yerelde tutuluyor.
 - Yeni/mevcut yapı/önceki demo karşılaştırması ve masaüstü/tablet/mobil çerçeveleri olan laboratuvar hazırlandı.
 - Panel paketiyle aynı CSS/JS üzerinde yerel tema geliştirmesi yapılıyor.
 
@@ -39,10 +39,10 @@ Test sonuçları ve ekran ölçümleri bu dosyanın devamına tarihli olarak ekl
 
 ## 29 Kasım doğrulama kaydı
 
-- `node checks/kmk-theme.cjs`: 310 gerçek kamusal sayfanın form sözleşmeleri, ürün işlem kimlikleri, özgün olay öznitelikleri ve bağlantı hedefleri korunuyor. Anonim ziyaretçiye mağaza rolü kısayolları eklenmiyor. Kontrol, görsel SVG / stil / betik metinlerini ayıklayıp DOM sözleşmelerini inceler; KMK sunucu betiklerini çalıştırmaz.
+- `node checks/kmk-theme.cjs`: 316 gerçek kamusal sayfanın form sözleşmeleri, ürün işlem kimlikleri, özgün olay öznitelikleri ve bağlantı hedefleri korunuyor. Anonim ziyaretçiye mağaza rolü kısayolları eklenmiyor. Kontrol, görsel SVG / stil / betik metinlerini ayıklayıp DOM sözleşmelerini inceler; KMK sunucu betiklerini çalıştırmaz.
 - `node checks/kmk-account.cjs`: yedi anonimleştirilmiş müşteri düzeninde aynı sunum katmanı uygulanıyor; alan ID/ad/değerleri korunuyor, profil etiketleri, hesap başlığı ve rol kısayolları doğrulanıyor. Bu, gerçek hesap kaydı testi değildir.
 - `python3 checks/kmk_server.py`: dokuz HTTP/izolasyon testi geçti. Özel yerel dosyalar servis edilmiyor; site yazma istekleri iletilmiyor; şablon içe aktarma origin kontrolü var; ortak tema dosyaları değiştirilmeden sunuluyor. Ayrı uyumluluk sayfası yalnız yerel sunum betiklerini yüklüyor.
-- Önceki bağımsız demonun 118 kontrolü de geçti; sonuçları yeni KMK motoru için kanıt sayılmıyor.
+- Eski bağımsız demo ve ona ait 118 kontrol kaldırıldı; eski test sayıları yeni KMK teması için kanıt sayılmıyor.
 - Tarayıcıda dokuz temsilci sayfa × dört genişlik incelendi: ana sayfa, kategori, ürün, giriş, boş sepet, mağaza dizini, marka dizini, hesap özeti, profil/adres. Genişlikler 320, 390, 768, 1280 px. Kaynakta ayrı sunucudan gelen ürün görselleri yerelleştirildi; tablet ürün başlığı taşması düzeltildi.
 - 320 px ana sayfada başlık araçları çakışmıyor; banner düğmeleri görünüm içinde. Menüde `misina` araması dört sonuç gösterdi. Escape kapattı ve odağı açan düğmeye döndürdü.
 - Gerçek iOS/Android cihazı, özgün canlı KMK betikleri ve dolu sepet/teslimat/ödeme hâlâ ayrı doğrulama gerektiriyor. Bu kayıt üretim onayı değildir.
@@ -107,6 +107,18 @@ Bu kayıt, yukarıdaki sliderın pause/ok/otomatik geçiş kararlarını değiş
 | Üst hesap/sepet görünür mü? | Hayır | Hayır | Hayır | Evet | Evet |
 | Slider düğmesi sayısı | 0 | 0 | 0 | 0 | 0 |
 
-Son doğrulamalar: `kmk-theme.cjs` 316 kaynak sözleşmesi; `kmk-home.cjs` jest/klavye/otoplay yokluğu, menü/odak, ikonlar, sayaç ve hiyerarşi; `kmk-account.cjs` sekiz temizlenmiş düzen ve aktif favoriler; presentation ve simulation kontrolleri; 12 sunucu izolasyon testi; altı DeepSeek yardımcı testi geçti. Son CSS/JS ile paket `b9b082e6f3c8` üretildi. Arşivdeki sekiz tema varlığının SHA-256 ve kaynakla byte eşitliği denetlendi; toplam 11 dosya, önizleme/anahtar/özel HTML içermez.
+Son doğrulamalar: `kmk-theme.cjs` 316 kaynak sözleşmesi; `kmk-home.cjs` jest/klavye/otoplay yokluğu, menü/odak, ikonlar, sayaç ve hiyerarşi; `kmk-hero-managed.cjs` panel hero sözleşmesi; `kmk-countdown.cjs` `data-end`/county span koruması; `kmk-account.cjs` sekiz temizlenmiş düzen; presentation ve simulation kontrolleri; 12 sunucu izolasyon testi; altı DeepSeek yardımcı testi geçti. Son CSS/JS ile paket `d55682e5e6f0` üretildi. Arşivdeki sekiz tema varlığının SHA-256 ve kaynakla byte eşitliği denetlendi; toplam 11 dosya, önizleme/anahtar/özel HTML içermez.
+
+## 29 Kasım yerel refactor sonrası
+
+- Eski bağımsız demo ve eski `checks/` dosyaları kaldırıldı; kök `index.html` tanıtım sayfasıdır. Yerel mağaza önizlemesi `/` adresinde Python sunucusundan açılır.
+- Masaüstü ana sayfada sol kategori ağacı tek taksonomi girişi; üst kategori düğmesi bu bağlamda gizlendi. Diğer sayfalarda ve tablet/mobilde üst kategori düğmesi/alt menü korunuyor. Menü dialogu footer kopyalarından arındırıldı; üst kategoriler + hesap/hizmetler + keşfet gösterir.
+- Hero yalnız hero yanında kalıyor; kategori ve ürün bölümleri tam container genişliğinde. 768 px’de kategori 4, ürün 3 sütun; 1280 px’de kategori 6, ürün 4 sütun; mobilde 2,5/2 sütun.
+- Ürün bölümü başlıkları panel İçerik Grubu başlığından okunur; JS tarafından ezilmez. Kategori/Disiplin panel başlıkları snippet ile desteklenir.
+- Sepet sayacı 0 iken gizlenir; >0 iken ürüne bağlı küçük rozet olur. Header dil/kur, kullanıcı ve sepet araçları mobilde alt menüye taşınmıştır.
+- KMK kampanya sayaçları `limit-offer`/`county-*` DOM’u ve `data-end` tarihi korunarak ürün görseli içinde rozete dönüştürüldü; boş yerel placeholder’lar görünmez. `kmk-countdown.cjs` bunu doğrular.
+- `pnpm test`; `kmk-theme`, `kmk-home`, `kmk-hero-managed`, `kmk-countdown`, presentation, simulation ve account kontrollerini çalıştırır. `python3 checks/kmk_server.py` 12/12 geçti.
+
+**Açık sınır:** Canlı KMK JavaScript’i, kopya tema ID 8 izolasyonu, dolu sepet/ödeme, gerçek iOS/Android cihaz testi ve panel dosya yükleme bu yerel refactor ile tamamlanmış sayılmaz. Üretim onayı yoktur.
 
 DeepSeek üç bileşen için uygulanabilir taslak üretti; ana ajan kapsamı düzeltti ve CUA ile inceledi. Son ek inceleme çıktı sınırında kesildi; tam denetim veya test sonucu sayılmadı. Ayrıntı `docs/development/DEEPSEEK.md` içinde. Bu çalışma üretim onayı değildir; gerçek KMK çalışma zamanı, tema izolasyonu, gerçek cihaz ve açık kaynak adresleriyle ilgili yukarıdaki maddeler sürer.

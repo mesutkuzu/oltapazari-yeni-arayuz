@@ -4,7 +4,8 @@
 - Güncel kullanıcı tercihleri: ilk repodaki sadelik; mevcut KMK işleyişine dokunmadan mümkün olan en iyi kullanım deneyimi; hiçbir mevcut hizmeti veya gerekli bağlantıyı kaybetmeme.
 - Güncel aşama yalnız normal müşteri deneyimidir. Kullanıcı mağaza/satıcı ekranlarını sonraya bıraktı; bu aşamada satıcı girişi isteme veya satıcı ekranlarını kapsam engeli sayma.
 - Önce `docs/kmk/README.md`, `docs/kmk/KNOWLEDGE.md` ve `docs/kmk/ACCEPTANCE.md` oku. Bulguları yeni kanıtla güncelle. Belgede eksik bilgi varsa resmî KMK kaynağına veya salt okunur panel incelemesine dön.
-- Kökteki `app.js` bağımsız demodur; canlı KMK motoru değildir. Gerçek tema kaynakları `kmk/theme/` altındadır. Bu ayrımı açıklamalarda koru.
+- Eski bağımsız demo kaldırıldı; kök `index.html` yalnız tanıtım/durak sayfasıdır, canlı KMK motoru değildir. Gerçek tema kaynakları `kmk/theme/` altındadır.
+- Tasarım katmanı KMK form/ID/action/handler, ürün işlem verisi ve sayaç verisini silmez; yalnız sunum değiştirir. Görünürlük değişikliklerinde eşdeğer erişim kanıtlanır.
 - Prototip ve panel paketi aynı tema CSS/JS dosyalarını kullanmalı. `.local/` ve `kmk/preview/` üretim paketine girmemeli.
 - Gerçek ürün/sepet/oturum formlarının kimliklerini, alan adlarını, olaylarını veya sunucu adreslerini tasarım amacıyla değiştirme. Görünüm iyileştirmesinin işlemleri koruduğunu sınamadan hazır deme.
 - Oturum bilgileri, tokenlar, müşteri verileri ve özel HTML yakalamaları `.local/` dışında kaydedilmez; Git'e eklenmez. Kamusal veri envanteri bile kişisel hesap verisi içermemeli.

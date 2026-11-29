@@ -8,13 +8,14 @@ Son araştırma: **29 Kasım 2026**, Europe/Istanbul. Üretimde hiçbir değişi
 2. [Uygulama planı](DEPLOYMENT.md): paket dosyaları, panelde karşılığı, etkinleştirme ve geri alma.
 3. [Kabul durumu](ACCEPTANCE.md): tamamlanan işler ve üretime hazır olmayı engelleyen açıklar.
 4. [Tasarım kararları](UX.md): ilk demonun sadeliğini KMK üzerinde sürdürme.
-5. [Kamusal yakalama envanteri](capture-inventory.json): gerçek sayfa adresleri, yönlenmiş son adres, gövde sınıfları, form sözleşmesi ve kaynak hataları.
+5. [Özellik ve panel haritası](FEATURE-MAP.md): panelden neyin yönetildiği, gezinme kararı ve özellik koruma kontrolü.
+6. [Kamusal yakalama envanteri](capture-inventory.json): gerçek sayfa adresleri, yönlenmiş son adres, gövde sınıfları, form sözleşmesi ve kaynak hataları.
 
 ## İki arayüzün farkı
 
-Kök `index.html`, `app.js`, `data.json` önceki bağımsız demodur. KMK sunucu bağlantısı yoktur. Bu arayüzün `homepage.json` dosyası da bir KMK ayarı değildir.
+Eski bağımsız demo kaldırıldı. Kök `index.html` yalnız tanıtım/durak sayfasıdır; KMK motoru değildir ve mağaza önizlemesi yerel Python sunucusunda açılır.
 
-`kmk/theme/oltapazari.css` ve `oltapazari.js`, gerçek KMK HTML'i üzerinde çalışan yeni sunum katmanıdır. Bağımsız demo yönlendiricisi, sahte oturumu veya ödeme akışı canlı sayfaya yüklenmez. Yerel laboratuvar, bu dosyaları anonim kaynak HTML'ine ekler. Üretim paketi aynı dosyalardan üretilir.
+`kmk/theme/oltapazari.css` ve `oltapazari.js`, gerçek KMK HTML'i üzerinde çalışan yeni sunum katmanıdır. Yerel laboratuvar bu dosyaları anonim kaynak HTML'ine ekler; üretim paketi aynı dosyalardan üretilir. Kaynak formlar, ürün işlem kimlikleri ve sayaç verileri tema tarafından silinmez; ayrıntılı eşleme [özellik ve panel haritasındadır](FEATURE-MAP.md).
 
 ## Yerel çalıştırma
 
@@ -36,7 +37,7 @@ Yakalama yalnız herkese açık GET istekleri yapar; çerez veya kimlik bilgisi 
 
 Girişli alıcıdan alınan sekiz anonimleştirilmiş düzen örneği yalnız bu bilgisayardadır. Yeniden yakalama komutu kimlik doğrulamadığı için bunları yeniden oluşturmaz. Yeni hesap durumu gerektiğinde oturum tarayıcıda kullanıcı tarafından açılır; değerleri temizlenen şablon laboratuvarın içe aktarma alanından eklenir. Kimlik bilgileri veya çerezler araçlara aktarılmaz.
 
-`pnpm install` ardından `pnpm test` çalıştırılabilir. Paket: `python3 scripts/kmk_package.py --theme-id progressive`. Paket oluşturmak yayın yapmaz.
+`pnpm install` ardından `pnpm test` çalıştırılabilir; testler 316 kaynak sayfasını, hero sözleşmesini, sayaç korumasını, yerel sepeti ve müşteri düzenlerini kapsar. Paket: `python3 scripts/kmk_package.py --theme-id progressive`. Paket oluşturmak yayın yapmaz.
 
 Sunucu sınırları için `python3 checks/kmk_server.py`; bu bilgisayardaki girişli şablonlar için, önizleme sunucusu açıkken `node checks/kmk-account.cjs` çalıştırılır. Anonim hesap şablonları başka bilgisayarda otomatik bulunmaz. Sayfa görselleri kaynaktaki ayrı sunucudan geliyorsa `python3 scripts/kmk_sync_remote_images.py` mevcut yakalamayı yeniden indirmeden bunları tamamlar; güncel ana yakalama aracı da aynı görselleri destekler.
 
@@ -50,6 +51,6 @@ Kaynak HTML, aynı CSS/JS ve korunan form sözleşmeleri **görünüm sadakatini
 
 `/__catalog` yalnız yakalanmış kamusal kartlardan oluşan 86 ürünlük önizleme kataloğudur. Arama, ad/fiyat sıralaması ve fiyat aralığı bunun üzerinde çalışır. Tüm canlı ürünleri, satış/değerlendirme sıralamalarını veya KMK arama servisini temsil etmez. `python3 scripts/kmk_catalog.py` yerel indeksi ağ isteği yapmadan yeniler. Kaynak arama sayfaları KMK referer kontrolü nedeniyle ilk yakalamada hata ekranıydı; anonim GET isteğinin normal kaynak referer'ı eklenerek düzeltildi. `python3 scripts/kmk_refresh_metadata.py` hedefli yeniden yakalamadan sonra kamusal envanteri günceller.
 
-Ek kontroller: `node checks/kmk-home.cjs`, `node checks/kmk-simulation.cjs`, `python3 checks/deepseek_helper.py`. DeepSeek yardımcısı site veya KMK motoru parçası değildir; [geliştirme notu](../development/DEEPSEEK.md).
+Ek kontroller: `node checks/kmk-home.cjs`, `node checks/kmk-hero-managed.cjs`, `node checks/kmk-countdown.cjs`, `node checks/kmk-simulation.cjs`, `python3 checks/deepseek_helper.py`. DeepSeek yardımcısı site veya KMK motoru parçası değildir; [geliştirme notu](../development/DEEPSEEK.md).
 
 Örnek müşteri geçişi giriş formuyla yerelde denenebilir; gerçek e-posta/parola gerekmez. Değerler saklanmaz/gönderilmez, yalnız örnek müşteri durumu tutulur. Kaynak login/register görünürlüğü yerel sunum kodunda taklit edilir; `node checks/kmk-presentation.cjs` bu davranışı ve korunan alanları denetler. Gerçek KMK kimlik doğrulamasının kanıtı değildir.

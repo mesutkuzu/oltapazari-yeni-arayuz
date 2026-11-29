@@ -34,7 +34,7 @@ class PreviewTests(unittest.TestCase):
         self.assertEqual(self.request('/__fixture-import','POST',b'{}',{'Content-Type':'application/json','Origin':'https://www.oltapazari.com.tr'})[0],403)
         self.assertEqual(self.request('/__fixture-import','POST',b'{}',{'Content-Type':'application/json','Origin':self.base})[0],400)
     def test_private_files_cannot_be_served(self):
-        for path in ['/__concept/.git/config','/__concept/.local/kmk/manifest.json','/__concept/../../etc/passwd']:
+        for path in ['/assets/../.git/config','/assets/../.local/kmk/manifest.json','/assets/../../etc/passwd']:
             with self.subTest(path=path):self.assertEqual(self.request(path)[0],404)
     def test_missing_state_is_explicit(self):
         status,_,data=self.request('/__kmk/new/does-not-exist')

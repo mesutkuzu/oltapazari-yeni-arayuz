@@ -3,10 +3,10 @@
   let mode='new',route='/',manifest;
   const mainPages=[['/','Ana sayfa'],['/__fixture/buyer-home','Hesabım · girişli'],['/__fixture/buyer-settings','Profil ve adresler · girişli'],['/__fixture/buyer-favorites','Favorilerim · girişli'],['/__fixture/buyer-orders','Siparişler ve iadeler · girişli'],['/__fixture/buyer-coupons','Kuponlarım · girişli'],['/__fixture/buyer-questions','Soru ve cevap · girişli'],['/__fixture/buyer-listings','İlanlarım · girişli'],['/balikcilik','Tüm ekipmanlar'],['/olta-makineleri','Olta makineleri'],['/olta-kamislari','Olta kamışları'],['/misina-orgu-ip-liderler','İp ve misinalar'],['/yapay-yemler','Yapay yemler'],['/indirimli-urunler','Fırsat Avı'],['/yeni-gelenler','Yeni gelenler'],['/magazalar','Mağazalar'],['/markalar','Markalar'],['/giris','Üye girişi'],['/kayitol','Üye kaydı'],['/sepetim','Sepet · Anonim'],['/satici-ol','Satıcı ol'],['/magaza/magaza-giris','Mağaza girişi'],['/magaza/magaza-kayitol','Mağaza başvurusu'],['/arama?w=shimano','Arama · Shimano'],['/arama?w=olmayanurunxyz','Arama · Sonuç bulunamadı'],['/blog','Olta rehberi'],['/desi-hesaplama','Desi hesaplama'],['/iletisim','İletişim']];
   function navigate(){
-    site.src=mode==='concept'?'/__concept/':'/__kmk/'+mode+route;
+    site.src='/__kmk/'+mode+route;
     document.querySelector('#open-page').href=site.src;
-    document.querySelector('#route-label').textContent=mode==='concept'?'Bağımsız HTML/JS demosu':route;
-    document.querySelector('#mode-label').textContent=mode==='new'?'GERÇEK KMK HTML + YENİ TEMA':mode==='current'?'KMK HTML · BETİKLER KAPALI':'TASARIM REFERANSI';
+    document.querySelector('#route-label').textContent=route;
+    document.querySelector('#mode-label').textContent=mode==='new'?'GERÇEK KMK HTML + YENİ TEMA':'KMK HTML · BETİKLER KAPALI';
     pages.querySelectorAll('a').forEach(a=>{a.classList.toggle('active',a.dataset.route===route);if(a.dataset.route===route)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
   }
   function renderPages(query=''){
@@ -16,7 +16,7 @@
       if(seen.has(p))continue;seen.add(p);
       if(query&&!((label+' '+p).toLocaleLowerCase('tr-TR').includes(query.toLocaleLowerCase('tr-TR'))))continue;
       const a=document.createElement('a');a.href='/__kmk/'+mode+p;a.className='lab-page'+(route===p?' active':'');a.dataset.route=p;a.textContent=label;a.title=p;
-      a.addEventListener('click',e=>{e.preventDefault();route=p;if(mode==='concept'){mode='new';updateModes();}navigate();});pages.append(a);
+      a.addEventListener('click',e=>{e.preventDefault();route=p;navigate();});pages.append(a);
       const option=document.createElement('option');option.value=p;option.textContent=label;option.selected=p===route;select.append(option);
     }
     if(!pages.childElementCount){const p=document.createElement('p');p.className='lab-empty';p.textContent='Eşleşen sayfa yok.';pages.append(p);}
@@ -27,7 +27,7 @@
   document.querySelector('#viewport-preset').addEventListener('change',e=>{if(!e.target.value)return;const [width,height]=e.target.value.split('x');wrap.style.width=width+'px';wrap.style.height=height+'px';document.querySelectorAll('[data-width]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.width===width+'px')));});
   document.querySelector('#refresh').addEventListener('click',()=>{site.src=site.src;});
   document.querySelector('#page-search').addEventListener('input',e=>renderPages(e.target.value.trim()));
-  document.querySelector('#page-select').addEventListener('change',e=>{route=e.target.value;if(mode==='concept'){mode='new';updateModes();}navigate();});
+  document.querySelector('#page-select').addEventListener('change',e=>{route=e.target.value;navigate();});
   document.querySelector('#show-evidence').addEventListener('click',()=>document.querySelector('#evidence').showModal());
   document.querySelector('#close-evidence').addEventListener('click',()=>document.querySelector('#evidence').close());
   document.querySelector('#show-import').addEventListener('click',()=>document.querySelector('#import-template').showModal());

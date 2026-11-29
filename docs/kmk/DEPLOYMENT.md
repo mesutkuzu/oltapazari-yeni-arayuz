@@ -19,7 +19,7 @@ python3 scripts/kmk_package.py --theme-id progressive
 | `theme-files/fonts/DM-Sans-OFL.txt` | Font lisansı; fontlarla birlikte tutulur |
 | `header-append.html` | Doğrulanmış temaya özgü ortak header sonuna **eklenir** |
 
-Kaynak CSS/JS pakete değiştirilmeden kopyalanır. Font yolları CSS'ye göre `../fonts/` olduğundan yerel ve panel klasör yapısında aynı çözülür. Orijinal KMK `style.css`, jQuery, Bootstrap ve `main.js` dosyalarının üzerine yazılmaz. Yakalanan HTML, anonim hesap şablonları, laboratuvar, mock işlem, JSON katalog veya bağımsız `app.js` üretime girmez.
+Kaynak CSS/JS pakete değiştirilmeden kopyalanır. Font yolları CSS'ye göre `../fonts/` olduğundan yerel ve panel klasör yapısında aynı çözülür. Orijinal KMK `style.css`, jQuery, Bootstrap ve `main.js` dosyalarının üzerine yazılmaz. Yakalanan HTML, anonim hesap şablonları, laboratuvar, mock işlem, JSON katalog veya eski bağımsız demo üretime girmez.
 
 ## Panel yolu
 

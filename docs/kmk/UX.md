@@ -25,7 +25,7 @@ Kategori, ürün, mağaza, giriş ve bilgi sayfalarının mobil düzeni ayrı ko
 
 ## Görsel onay için kapsam
 
-Önce ana sayfa, ürün listesi ve ürün detayında görsel yön onaylanır. Aynı sistem daha sonra sepet, teslimat, hesap ve satıcı ekranlarının gerçek durumlarına uygulanır. Farklı bir sayfayı bağımsız demodan kopyalamak, kaynak KMK ekranını doğrulamanın yerine geçmez.
+Önce ana sayfa, ürün listesi ve ürün detayında görsel yön onaylanır. Aynı sistem daha sonra sepet, teslimat, hesap ve satıcı ekranlarının gerçek durumlarına uygulanır. Farklı bir sayfayı bağımsız bir tasarımdan kopyalamak, kaynak KMK ekranını doğrulamanın yerine geçmez.
 
 ## Kullanıcı geri bildirimiyle ikinci düzenleme
 

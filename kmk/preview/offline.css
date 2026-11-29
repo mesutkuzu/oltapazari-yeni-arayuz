@@ -1,5 +1,9 @@
 /* Local simulator only. Never included in a production release. */
 body.load{opacity:1!important;visibility:visible!important}
+/* Source JavaScript opens the share sheet; without it, it must not cover the page. */
+body[data-preview-mode] .share-system{display:none!important}
+/* Captured lazy-image placeholders can carry a JavaScript object string as src. */
+body[data-preview-mode] img[src$="/objectObject"],body[data-preview-mode] img[src*="[object Object]"]{display:none!important}
 .lazy{display:block!important}
 .carousel-box.load{opacity:1!important;visibility:visible!important}
 .offline-empty{font:16px/1.7 system-ui;max-width:640px;margin:10vh auto;padding:32px;color:#17394d}

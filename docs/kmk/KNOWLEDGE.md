@@ -81,7 +81,7 @@ CSS kaynak HTML'i biçimlendirir; Bootstrap sütunlarını ve eski özel seçici
 
 ## Yerel kopyanın sadakati ve sınırı
 
-310 anonim sayfa durumu ve 921 varlık 29 Kasım'da toplandı. Varlıkların 94'ü kaynakta gözlenen `oltapazari.bahtiyar.me` görsel sunucusundan geliyor; önizlemede bu fotoğraflar da yerel dosyalardan sunuluyor. Sayfa adresi ve yanıtın son adresi ayrı tutuldu; örneğin anonim `/hesabim` yakalanmış olması giriş yapılmış hesap ekranının elde edildiğini göstermez. Form ID, yöntem ve action alanları envanterde. Tam HTML/varlıklar `.local/` içinde, Git dışında.
+316 anonim sayfa durumu ve 1.817 varlık 29 Kasım'da toplandı. Varlıkların 94'ü kaynakta gözlenen `oltapazari.bahtiyar.me` görsel sunucusundan geliyor; önizlemede bu fotoğraflar da yerel dosyalardan sunuluyor. Sayfa adresi ve yanıtın son adresi ayrı tutuldu; örneğin anonim `/hesabim` yakalanmış olması giriş yapılmış hesap ekranının elde edildiğini göstermez. Form ID, yöntem ve action alanları envanterde. Tam HTML/varlıklar `.local/` içinde, Git dışında.
 
 Kullanıcı daha sonra Codex tarayıcısında üye girişi yaptı. Gerçek alıcı rolü `user-logged-in` / `user-logged`, hesap sayfası `prg-myAccount` sınıflarıyla gözlendi. Hesabım, profil/adres, alınanlar/iade, favori, kupon, ilanlar ve soru-cevap olmak üzere yedi alan salt okunur incelendi. Kişisel değerleri, kayıt satırları ve olay öznitelikleri temizlenmiş düzen örnekleri yerel laboratuvara eklendi. Bunlar gerçek sipariş/adres/veri kaydı değildir; özgün davranışın veya tüm hata durumlarının doğrulanması anlamına gelmez. Kullanıcı şimdilik müşteri tarafıyla ilerlemeyi, mağaza yönetimini sonraya bırakmayı istedi.
 
@@ -100,9 +100,9 @@ Altı mevcut kategori adresi kaynakta 404 döndü: `/tekli-igneler`, `/uclu-igne
 - Ana önizleme artık doğrudan site yollarını sunar; iframe/sürüm seçimi yalnız teknik `/__lab/` aracındadır. Prototipin panel dosyalarıyla aynı CSS/JS kullanma kuralı sürer.
 - Kaynakta `img[data-src]` kullanan geç yüklenen fotoğraflar da yakalanmalıdır. Bu eksik yüzünden 871 varlık ilk kopyada yoktu; toplam 1.792 varlığa tamamlandı. Yakalama/yerelleştirme/sunum bu alanı da destekler.
 - `/arama` normal kaynak referer'ı olmayan anonim GET'e `Site harici aramalar kabul edilmiyor` ekranı döndürür. Kaynak referer'ı eklenince normal HTML alınır. Böyle bir hata ekranı, arama sonucu yakalaması sayılmaz.
-- 310 kaynak durumun 307'sinde `#main` vardır. Hakkımızda, Destek Merkezi ve Satıcı Ol içerikleri kendi özel düzenini kullanır; `#main` yokluğu tek başına hata kanıtı değildir. Header arama yapısı yine gözlenir.
+- 316 kaynak durumun 313'ünde `#main` vardır. Hakkımızda, Destek Merkezi ve Satıcı Ol içerikleri kendi özel düzenini kullanır; `#main` yokluğu tek başına hata kanıtı değildir. Header arama yapısı yine gözlenir.
 - Özgün ürün galerisi `.product-image-slider` ve `.product-image-slider-thumbnails` seçicileriyle Slick kullanıyor. Kaynak `custom.js`: ana galeri fade, tek slayt, adaptiveHeight, infinite=false; küçükler dört, focusOnSelect, infinite=false ve karşılıklı asNavFor. Yerelde yalnız bu sunum kurulumu yürütülür; tam `custom.js` veya KMK işlem kodları yüklenmez.
-- İlk reponun üç slider görseli mevcut `assets/home/hero-*-v1.jpg` dosyalarıdır; yeni panel paketinde ayrı `img/oltapazari/` yoluna alınır. Vitrin bağlantıları tahmin edilmiş slug yerine kaynak av türü linklerinden türetilir.
+- Üç slider görseli mevcut `assets/home/hero-*-v1.jpg` dosyalarıdır; panel paketinde ayrı `img/oltapazari/` yoluna alınır. Eski bağımsız demo kaldırılmıştır; bu görseller yalnız tema paketi ve yerel hero önizlemesi için tutulur. Vitrin bağlantıları tahmin edilmiş slug yerine kaynak av türü linklerinden türetilir.
 - Kaynak `#main > .container` flex kuralları yeni yan menü ızgarasıyla çakıştı; yalnız `.op-home-layout` özelinde açık ızgara ve pseudo-element temizliği gerekiyor. Boş flex çocuğu da görünür boşluk oluşturabiliyor.
 - Dolu sepetin gerçek HTML düzeni kullanıcı hesabından yalnız okundu; kişisel değerleri/olayları temizlenerek sekizinci yerel şablona alındı. Gerçek sepetin adedi, kuponu veya ürünü değiştirilmedi. Yerel deneme alışverişi gerçek stok/kargo/ödeme kanıtı değildir.
 

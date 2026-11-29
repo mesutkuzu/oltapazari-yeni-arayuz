@@ -1,19 +1,22 @@
 {
   "name": "oltapazari-kmk-prototype",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "scripts": {
     "preview": "python3 scripts/kmk_serve.py",
     "capture": "python3 scripts/kmk_capture.py",
+    "test": "node checks/kmk-theme.cjs && node checks/kmk-home.cjs && node checks/kmk-hero-managed.cjs && node checks/kmk-countdown.cjs && node checks/kmk-presentation.cjs && node checks/kmk-simulation.cjs && node checks/kmk-account.cjs",
+    "test:theme": "node checks/kmk-theme.cjs",
+    "test:home": "node checks/kmk-home.cjs",
+    "test:hero": "node checks/kmk-hero-managed.cjs",
+    "test:countdown": "node checks/kmk-countdown.cjs",
+    "test:presentation": "node checks/kmk-presentation.cjs",
+    "test:simulation": "node checks/kmk-simulation.cjs",
     "test:customer": "node checks/kmk-account.cjs",
     "test:server": "python3 checks/kmk_server.py",
-    "test": "node checks/filters.cjs && node checks/flows.cjs && node checks/storefront.cjs && node checks/account.cjs && node checks/homepage.cjs && node checks/sidebar.cjs && node checks/kmk-theme.cjs",
-    "package:kmk": "python3 scripts/kmk_package.py",
-    "test:home": "node checks/kmk-home.cjs",
-    "test:simulation": "node checks/kmk-simulation.cjs",
     "test:helper": "python3 checks/deepseek_helper.py",
     "helper:status": "python3 scripts/deepseek_helper.py status",
-    "test:presentation": "node checks/kmk-presentation.cjs"
+    "package:kmk": "python3 scripts/kmk_package.py"
   },
   "devDependencies": {
     "jsdom": "^27.4.0"

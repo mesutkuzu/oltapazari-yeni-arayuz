@@ -24,48 +24,70 @@
     const menu=document.createElement('dialog');menu.className='op-v2-menu';menu.id='op-v2-menu';
     if(typeof menu.showModal!=='function')return; // Keep the native KMK UI in older browsers.
     menu.setAttribute('aria-labelledby','op-v2-menu-title');
-    menu.innerHTML='<div class="op-menu-head"><div><span>OLTA PAZARI</span><h2 id="op-v2-menu-title">Neye ihtiyacın var?</h2></div><button type="button" data-op-close aria-label="Menüyü kapat">×</button></div><label class="op-menu-search">Kategori veya hizmet ara<input type="search" placeholder="Örn. spin, misina, sipariş" autocomplete="off"></label><nav class="op-menu-shortcuts" aria-label="Alışveriş kısayolları"></nav><div class="op-menu-results" aria-live="polite"></div><nav class="op-menu-list" aria-label="Tüm kategoriler ve hizmetler"></nav>';
+    menu.innerHTML='<div class="op-menu-head"><div><span>OLTA PAZARI</span><h2 id="op-v2-menu-title">Kategoriler ve hizmetler</h2></div><button type="button" data-op-close aria-label="Menüyü kapat">×</button></div><label class="op-menu-search">Kategori veya hizmet ara<input type="search" placeholder="Örn. spin, misina, sipariş" autocomplete="off"></label><div class="op-menu-results" aria-live="polite"></div><nav class="op-menu-list" aria-label="Tüm kategoriler ve hizmetler"></nav>';
     const all=new Map();
+    // Stable global shortcuts; source links win, fallbacks cover page-specific menu omissions.
+    const quickDestinations=[['/indirimli-urunler','Fırsat Avı'],['/yeni-gelenler','Yeni gelenler'],['/magazalar','Mağazalar'],['/markalar','Markalar'],['/blog','Olta rehberi']];
     const userLogged=document.body.classList.contains('user-logged')||document.body.classList.contains('user-logged-in');
     const storeLogged=document.body.classList.contains('store-logged')||document.body.classList.contains('store-logged-in');
     const accountSelectors=['.sub-user-menu .default-menu a[href]'];
     if(userLogged)accountSelectors.push('.sub-user-menu .user-account-menu a[href]');
     else accountSelectors.push('.sub-user-menu .login-menu a[href]','.sub-user-menu .offline-account-menu a[href]');
     if(storeLogged)accountSelectors.push('.sub-user-menu .store-account-menu a[href]');
-    const candidates=[...nativeNav.querySelectorAll('a[href]'),...document.querySelectorAll(accountSelectors.join(',')),...document.querySelectorAll('.main-nav a[href], #footer a[href], .application-box a[href]')];
+    const candidates=[...nativeNav.querySelectorAll('a[href]'),...document.querySelectorAll(accountSelectors.join(',')),...document.querySelectorAll('.main-nav a[href]')];
     candidates.forEach(a=>{
       const href=a.getAttribute('href');const label=(a.getAttribute('title')||a.textContent).replace(/Tüm Ürünler/g,'').replace(/\s+/g,' ').trim();
       const destination=presentationHref(href);
+      // The captured site has no global /bireysel-ilanlar index; only seller-scoped ?u= pages exist.
+      if(canonicalPath(href)==='/bireysel-ilanlar'&&!new URL(href,location.href).search)return;
       if(!href||href.startsWith('#')||href.startsWith('javascript:')||!label||all.has(destination))return;
       all.set(destination,{href,label});
     });
+    for(const [path,label] of quickDestinations){const destination=presentationHref(path);if(!all.has(destination))all.set(destination,{href:path,label});}
     const menuList=menu.querySelector('.op-menu-list');
     for(const {href,label} of all.values()){const a=document.createElement('a');a.href=presentationHref(href);a.textContent=label;a.dataset.opLabel=label.toLocaleLowerCase('tr-TR');menuList.append(a);}
     menuList.hidden=true;
-    const groups=document.createElement('nav');groups.className='op-menu-groups';groups.setAttribute('aria-label','Kategori ve hizmet grupları');
+    // Full taxonomy is owned by the desktop sidebar.
+    const sidebarGroups=document.createElement('nav');sidebarGroups.className='op-menu-groups';sidebarGroups.setAttribute('aria-label','Kategori ağacı');
     const grouped=new Set();
     const addGroup=(label,sources)=>{
       const details=document.createElement('details'),summary=document.createElement('summary'),links=document.createElement('div');summary.textContent=label;details.append(summary,links);
       const seen=new Set();sources.forEach(a=>{const href=a.getAttribute('href');if(!href||href.startsWith('#')||seen.has(href))return;seen.add(href);grouped.add(href);links.append(link(a,a.textContent.replace(/Tüm Ürünler/g,'').replace(/\s+/g,' ').trim()||a.title));});
-      if(links.childElementCount)groups.append(details);
+      if(links.childElementCount)sidebarGroups.append(details);
     };
     nativeNav.querySelectorAll('.navbar-nav > li:not(.tum-kategoriler)').forEach(li=>{
       const a=li.querySelector(':scope > a[href]');if(!a)return;
       const children=[...li.querySelectorAll('a[href]')];
       if(li.querySelector('.sub-list .box')){
         const top=document.createElement('details'),summary=document.createElement('summary'),body=document.createElement('div');summary.textContent=a.textContent.trim();top.append(summary,body);body.append(link(a,a.textContent.trim()+' · Tüm ürünler'));
-        li.querySelectorAll('.sub-list .box').forEach(box=>{const parent=box.querySelector('h6 a');if(!parent)return;const childLinks=[...box.querySelectorAll('ul a[href]')];if(childLinks.length){const branch=document.createElement('details'),title=document.createElement('summary'),items=document.createElement('div');title.textContent=parent.getAttribute('title')||parent.textContent.replace('Tüm Ürünler','').trim();branch.append(title,items);items.append(link(parent,'Tüm ürünler'));childLinks.forEach(child=>items.append(link(child,child.getAttribute('title')||child.textContent.trim())));body.append(branch);}else body.append(link(parent,parent.getAttribute('title')||parent.textContent.replace('Tüm Ürünler','').trim()));});
-        children.forEach(child=>grouped.add(child.getAttribute('href')));groups.append(top);
+        li.querySelectorAll('.sub-list .box').forEach(box=>{const parent=box.querySelector('h6 a');if(!parent)return;const childLinks=[...box.querySelectorAll('ul a[href]')];const seen=new Set([parent.getAttribute('href')]);if(childLinks.length){const branch=document.createElement('details'),title=document.createElement('summary'),items=document.createElement('div');title.textContent=parent.getAttribute('title')||parent.textContent.replace('Tüm Ürünler','').trim();branch.append(title,items);items.append(link(parent,'Tüm ürünler'));childLinks.forEach(child=>{const href=child.getAttribute('href');if(!href||seen.has(href))return;seen.add(href);items.append(link(child,child.getAttribute('title')||child.textContent.trim()));});body.append(branch);}else body.append(link(parent,parent.getAttribute('title')||parent.textContent.replace('Tüm Ürünler','').trim()));});
+        children.forEach(child=>grouped.add(child.getAttribute('href')));sidebarGroups.append(top);
       }else if(children.length>1)addGroup(a.textContent.trim(),children);
-      else{groups.append(link(a));grouped.add(a.getAttribute('href'));}
+      else{sidebarGroups.append(link(a));grouped.add(a.getAttribute('href'));}
     });
-    addGroup('Hesap ve müşteri hizmetleri',candidates.filter(a=>!grouped.has(a.getAttribute('href'))));
-    menuList.before(groups);
-    for(const [path,label] of [['/giris','Hesabım'],['/hesabim','Hesabım'],['/sepetim','Sepetim'],['/magazalar','Mağazalar'],['/markalar','Markalar']]){
-      const a=findLink(path);if(a&&!menu.querySelector('.op-menu-shortcuts').textContent.includes(label))menu.querySelector('.op-menu-shortcuts').append(link(a,label));
+    // The dialog is a compact menu: top-level categories + account/services + discovery.
+    const menuGroups=document.createElement('nav');menuGroups.className='op-menu-groups';menuGroups.setAttribute('aria-label','Kategori ve hizmet grupları');
+    const menuGrouped=new Set();
+    nativeNav.querySelectorAll('.navbar-nav > li:not(.tum-kategoriler)').forEach(li=>{
+      const a=li.querySelector(':scope > a[href]');if(!a)return;
+      const href=a.getAttribute('href');if(!href||href==='/'||href.startsWith('#'))return;
+      const label=a.textContent.replace(/Tüm Ürünler/g,'').replace(/\s+/g,' ').trim();if(!label)return;
+      menuGroups.append(link(a,label));menuGrouped.add(presentationHref(href));
+    });
+    const accountCandidates=[...document.querySelectorAll(accountSelectors.join(',')),...document.querySelectorAll('.main-nav a[href]')];
+    const accountLinks=accountCandidates.filter(a=>{const href=a.getAttribute('href');if(!href||href.startsWith('#'))return false;if(canonicalPath(href)==='/bireysel-ilanlar'&&!new URL(href,location.href).search)return false;return !menuGrouped.has(presentationHref(href));});
+    if(accountLinks.length){
+      const details=document.createElement('details'),summary=document.createElement('summary'),links=document.createElement('div');summary.textContent='Hesap ve müşteri hizmetleri';details.append(summary,links);
+      const seen=new Set();accountLinks.forEach(a=>{const href=a.getAttribute('href');if(!href||seen.has(href))return;seen.add(href);links.append(link(a,a.textContent.replace(/\s+/g,' ').trim()||a.title));});
+      menuGroups.append(details);
     }
-    const shortcutTargets=new Set([...menu.querySelectorAll('.op-menu-shortcuts a')].map(a=>a.href));
-    groups.querySelectorAll('details:last-child > div > a').forEach(a=>{if(shortcutTargets.has(a.href))a.remove();});
+    const missingQuick=quickDestinations.filter(([path])=>!menuGrouped.has(presentationHref(path)));
+    if(missingQuick.length){
+      const details=document.createElement('details'),summary=document.createElement('summary'),links=document.createElement('div');summary.textContent='Keşfet';details.append(summary,links);
+      missingQuick.forEach(([path,label])=>{const a=document.createElement('a');a.href=presentationHref(path);a.textContent=label;links.append(a);});
+      menuGroups.append(details);
+    }
+    menuList.before(menuGroups);
     const toggle=document.createElement('button');toggle.type='button';toggle.className='op-menu-button';toggle.dataset.opMenu='';
     toggle.setAttribute('aria-controls',menu.id);toggle.setAttribute('aria-haspopup','dialog');toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-label','Kategoriler ve hizmetler menüsünü aç');
     toggle.innerHTML='<span aria-hidden="true">☰</span><span>Kategoriler</span>';
@@ -80,13 +102,13 @@
     menu.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();}});
     menu.addEventListener('click',e=>{if(e.target===menu)close();});
     menu.querySelector('input').addEventListener('input',e=>{
-      const query=e.target.value.trim().toLocaleLowerCase('tr-TR');let count=0;groups.hidden=!!query;menuList.hidden=!query;
+      const query=e.target.value.trim().toLocaleLowerCase('tr-TR');let count=0;menuGroups.hidden=!!query;menuList.hidden=!query;
       menuList.querySelectorAll('a').forEach(a=>{const show=!query||a.dataset.opLabel.includes(query);a.hidden=!show;if(show)count++;});
       menu.querySelector('.op-menu-results').textContent=query?count+' sonuç':'';
     });
     const quickNav=document.createElement('nav');quickNav.className='op-v2-links container';quickNav.setAttribute('aria-label','Alışveriş menüsü');
-    for(const [path,label] of [['/indirimli-urunler','Fırsat Avı'],['/yeni-gelenler','Yeni gelenler'],['/bireysel-ilanlar','Bireysel ilanlar'],['/magazalar','Mağazalar'],['/markalar','Markalar'],['/blog','Olta rehberi']]){
-      const a=findLink(path);if(a)quickNav.append(link(a,label));
+    for(const [path,label] of quickDestinations){
+      const source=findLink(path);const a=source?link(source,label):document.createElement('a');if(!source){a.href=presentationHref(path);a.textContent=label;}quickNav.append(a);
     }
     header.append(quickNav);
     // Keep buyer destinations in one primary row; the utility row keeps seller entry.
@@ -97,9 +119,10 @@
     const mobile=document.createElement('nav');mobile.className='op-mobile-nav';mobile.setAttribute('aria-label','Mobil alışveriş');
     const icons={home:'m3 10 9-7 9 7v11h-6v-7H9v7H3Z',categories:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',user:'M20 21v-2a6 6 0 0 0-6-6h-4a6 6 0 0 0-6 6v2M16 6a4 4 0 1 1-8 0 4 4 0 0 1 8 0',bag:'M5 7h14l2 14H3L5 7ZM8 8V6a4 4 0 0 1 8 0v2',heart:'M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z'};
     const accountPath=userLogged?'/hesabim':'/giris';
+    const accountLabel=userLogged?'Hesabım':'Giriş';
     const favoritePage=new URL(location.href).searchParams.has('favorilerim')||location.pathname.endsWith('/favorilerim');
     let currentMobileItem=false;
-    for(const [path,label,symbol] of [['/','Ana sayfa','home'],['/balikcilik','Kategoriler','categories'],[accountPath,'Favorilerim','heart'],['/sepetim','Sepetim','bag'],[accountPath,'Hesabım','user']]){
+    for(const [path,label,symbol] of [['/','Ana sayfa','home'],['/balikcilik','Kategoriler','categories'],[accountPath,'Favorilerim','heart'],['/sepetim','Sepetim','bag'],[accountPath,accountLabel,'user']]){
       const source=label==='Favorilerim'?document.querySelector('.sub-user-menu '+(accountPath==='/giris'?'.offline-account-menu':'.user-account-menu')+' a[href*="favorilerim"]')||[...document.querySelectorAll('.sub-user-menu a')].find(a=>a.textContent.trim()==='Favorilerim'&&a.closest(accountPath==='/giris'?'.offline-account-menu':'.user-account-menu')):findLink(path);
       if(source){const item=link(source,label);item.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+icons[symbol]+'"/></svg>');const active=label==='Favorilerim'?favoritePage:label==='Hesabım'?(document.body.classList.contains('prg-myAccount')||canonicalPath(location.href)===path)&&!favoritePage:canonicalPath(location.href)===path;if(active&&!currentMobileItem){item.setAttribute('aria-current','page');currentMobileItem=true;}if(label==='Kategoriler'){item.setAttribute('aria-controls',menu.id);item.setAttribute('aria-haspopup','dialog');item.setAttribute('aria-expanded','false');item.addEventListener('click',e=>{e.preventDefault();openMenu(item);});document.body.classList.add('op-bottom-categories');}mobile.append(item);}
     }
@@ -109,7 +132,7 @@
     if(mobileCart){
       const badge=document.createElement('span');badge.className='op-mobile-cart-count';badge.hidden=true;badge.setAttribute('aria-hidden','true');mobileCart.append(badge);
       const status=document.createElement('span');status.className='op-sr';status.setAttribute('role','status');mobileCart.append(status);let lastCount;
-      const syncCount=()=>{const text=header.querySelector('#menu-cart-data .cartCount')?.textContent.trim()||'0';badge.textContent=text;badge.hidden=!/^\d+$/.test(text)||Number(text)===0;mobileCart.setAttribute('aria-label',Number(text)>0?'Sepetim, '+text+' ürün':'Sepetim');if(lastCount!==undefined&&lastCount!==text)status.textContent='Sepetinde '+text+' ürün var';lastCount=text;};
+      const syncCount=()=>{const text=header.querySelector('#menu-cart-data .cartCount')?.textContent.trim()||'0';const empty=!/^\d+$/.test(text)||Number(text)===0;badge.textContent=text;badge.hidden=empty;header.querySelector('#menu-cart-data')?.classList.toggle('op-cart-empty',empty);mobileCart.setAttribute('aria-label',Number(text)>0?'Sepetim, '+text+' ürün':'Sepetim');if(lastCount!==undefined&&lastCount!==text)status.textContent='Sepetinde '+text+' ürün var';lastCount=text;};
       syncCount();new MutationObserver(syncCount).observe(header.querySelector('.right-header-tools')||header,{childList:true,subtree:true,characterData:true});
     }
     // Clone each original link into the menu before the crowded legacy navigation is hidden.
@@ -150,9 +173,14 @@
       const content=banner?.parentElement;if(!content||!categories)return;
       content.classList.add('op-home-content');
       const layout=document.createElement('div');layout.className='op-home-layout container';content.before(layout);
+      const heroColumn=document.createElement('div');heroColumn.className='op-home-hero';
       const sidebar=document.createElement('aside');sidebar.className='op-shopping-sidebar';sidebar.setAttribute('aria-label','Alışveriş menüsü');
-      sidebar.innerHTML='<div class="op-sidebar-heading"><h2>Kategoriler</h2></div><label class="op-sidebar-search">Kategori ara<input type="search" placeholder="Örn. misina, kamış, yem"></label><nav class="op-sidebar-tree" aria-label="Kategori ağacı"></nav>';
-      const categoryGroups=groups.cloneNode(true);categoryGroups.removeAttribute('aria-label');
+      sidebar.innerHTML='<div class="op-sidebar-heading"><h2>Kategoriler</h2><a class="op-sidebar-all"></a></div><label class="op-sidebar-search">Kategori ara<input type="search" placeholder="Örn. misina, kamış, yem"></label><nav class="op-sidebar-tree" aria-label="Kategori ağacı"></nav>';
+      const allCategories=findLink('/balikcilik');
+      if(allCategories){const all=link(allCategories,'Tüm ekipmanlar');all.className='op-sidebar-all';sidebar.querySelector('.op-sidebar-all').replaceWith(all);}
+      else sidebar.querySelector('.op-sidebar-all').remove();
+      document.body.classList.add('op-home-sidebar');
+      const categoryGroups=sidebarGroups.cloneNode(true);categoryGroups.removeAttribute('aria-label');
       // All services and discovery shortcuts remain in the menu; only taxonomy belongs here.
       const taxonomyLabels=new Set([...nativeNav.querySelectorAll('.navbar-nav > li')].filter(li=>li.querySelector('.sub-list .box')).map(li=>li.querySelector(':scope > a')?.textContent.trim()));
       [...categoryGroups.children].filter(e=>e.tagName!=='DETAILS'||!taxonomyLabels.has(e.querySelector(':scope > summary')?.textContent)).forEach(e=>e.remove());
@@ -162,7 +190,7 @@
         categoryGroups.querySelectorAll('details').forEach(group=>{const matches=[...group.querySelectorAll('a')].filter(a=>a.textContent.toLocaleLowerCase('tr-TR').includes(term));group.hidden=!!term&&!matches.length;group.open=!!term&&!!matches.length;group.querySelectorAll('a').forEach(a=>a.hidden=!!term&&!matches.includes(a));});
         categoryGroups.querySelectorAll(':scope > a').forEach(a=>a.hidden=!!term&&!a.textContent.toLocaleLowerCase('tr-TR').includes(term));
       });
-      layout.append(sidebar,content);
+      layout.append(sidebar,heroColumn);
       const disciplines=first('.storyCarouselDisiplinler');
       const disciplineLink=(name)=>[...(disciplines?.querySelectorAll('.story')||[])].find(e=>e.querySelector('strong')?.textContent.trim()===name)?.querySelector('a');
       const sourceHref=(source)=>source?.getAttribute('href');
@@ -171,19 +199,35 @@
         {image:'hero-lake-v1.jpg',alt:'Sisli orman gölünde ahşap iskeleden olta atan balıkçı',eyebrow:'TATLI SU · SAZAN AVI',title:'Biraz sessizlik.\nBiraz heyecan.',description:'Şehrin ritmini geride bırak.\nGöl kenarındaki yerin, ekipmanınla hazır.',label:'Tatlı su ekipmanları',href:sourceHref(disciplineLink('Sazan Avı'))||'#op-disciplines',secondary:'Av türlerini keşfet',secondaryHref:'#op-disciplines',caption:'Doğanın ritminde'},
         {image:'hero-boat-v1.jpg',alt:'Sabah ışığında Ege Denizindeki küçük tekneden olta atan balıkçı',eyebrow:'AÇIK DENİZ · TEKNE AVI',title:'Mavinin peşinden,\nbiraz daha uzağa.',description:'Yeni rotalar, yeni hikâyeler.\nTekne avına uygun ekipmanlarla denize açıl.',label:'Tekne avını keşfet',href:sourceHref(disciplineLink('Tekne Avı'))||'#op-disciplines',secondary:'Ekipman kategorileri',secondaryHref:'#op-categories',caption:'Ufkun ötesine'}
       ];
+      // Panel-managed hero: the Hero Area block can contain [data-op-slide] articles.
+      // The hardcoded slides below remain only as a preview fallback until that block is updated.
+      const managedSlides=[...document.querySelectorAll('.op-banner-area .op-hero-slide, .op-banner-area [data-op-slide]')];
+      const managedHero=managedSlides.length>0;
       const hero=document.createElement('section');hero.className='op-hero';hero.setAttribute('aria-label','Avını keşfet');hero.setAttribute('aria-roledescription','slayt gösterisi');hero.tabIndex=0;
       const track=document.createElement('div');track.className='op-hero-track';hero.append(track);
-      slides.forEach((slide,i)=>{
-        const article=document.createElement('article');article.className='op-hero-slide';article.hidden=i!==0;article.setAttribute('aria-roledescription','slayt');article.setAttribute('aria-label',(i+1)+' / '+slides.length);
-        const image=document.createElement('img');image.src=new URL(slide.image,assetBase).href;image.alt=slide.alt;image.width=1536;image.height=1024;if(i===0)image.fetchPriority='high';else image.loading='lazy';
-        const copy=document.createElement('div');copy.className='op-hero-copy';const kicker=document.createElement('span');kicker.className='op-kicker';kicker.textContent=slide.eyebrow;const heading=document.createElement(i===0?'h1':'h2');heading.textContent=slide.title;const description=document.createElement('p');description.textContent=slide.description;
-        const actions=document.createElement('div');actions.className='op-hero-actions';
-        [[slide.href,slide.label],[slide.secondaryHref,slide.secondary]].forEach(([href,label],j)=>{if(href){const a=document.createElement('a');a.href=presentationHref(href);a.textContent=label;a.className=j?'op-hero-secondary':'op-hero-primary';actions.append(a);}});
-        copy.append(kicker,heading,description,actions);article.append(image,copy);track.append(article);
-      });
+      if(managedHero){
+        managedSlides.forEach((article,i)=>{
+          article.classList.add('op-hero-slide');article.hidden=i!==0;article.setAttribute('aria-roledescription','slayt');article.setAttribute('aria-label',(i+1)+' / '+managedSlides.length);
+          const copy=article.querySelector('.op-hero-copy,.op-banner-main-content');if(copy)copy.classList.add('op-hero-copy');
+          const image=article.querySelector('img');if(image){if(i===0)image.fetchPriority='high';else image.loading='lazy';}
+          const heading=article.querySelector('h1,h2');
+          if(i===0&&heading&&heading.tagName!=='H1'){const h1=document.createElement('h1');h1.className=heading.className;h1.innerHTML=heading.innerHTML;heading.replaceWith(h1);}
+          track.append(article);
+        });
+      }else{
+        slides.forEach((slide,i)=>{
+          const article=document.createElement('article');article.className='op-hero-slide';article.hidden=i!==0;article.setAttribute('aria-roledescription','slayt');article.setAttribute('aria-label',(i+1)+' / '+slides.length);
+          const image=document.createElement('img');image.src=new URL(slide.image,assetBase).href;image.alt=slide.alt;image.width=1536;image.height=1024;if(i===0)image.fetchPriority='high';else image.loading='lazy';
+          const copy=document.createElement('div');copy.className='op-hero-copy';const kicker=document.createElement('span');kicker.className='op-kicker';kicker.textContent=slide.eyebrow;const heading=document.createElement(i===0?'h1':'h2');heading.textContent=slide.title;const description=document.createElement('p');description.textContent=slide.description;
+          const actions=document.createElement('div');actions.className='op-hero-actions';
+          [[slide.href,slide.label],[slide.secondaryHref,slide.secondary]].forEach(([href,label],j)=>{if(href){const a=document.createElement('a');a.href=presentationHref(href);a.textContent=label;a.className=j?'op-hero-secondary':'op-hero-primary';actions.append(a);}});
+          copy.append(kicker,heading,description,actions);article.append(image,copy);track.append(article);
+        });
+      }
+      const carouselData=managedHero?managedSlides.map(s=>({title:s.querySelector('h1,h2')?.textContent||''})):slides;
       function setupGestureCarousel(hero, track, slides) {
         const wrap = (n) => (n + slides.length) % slides.length;
-        const articles = track.querySelectorAll('article');
+        const articles = track.querySelectorAll('.op-hero-slide');
         const dots = document.createElement('div');
         dots.className = 'op-hero-dots';
         dots.setAttribute('role', 'group');
@@ -207,7 +251,7 @@
           index = wrap(next);
           articles.forEach((a, i) => { a.hidden = i !== index; });
           marks.forEach((m, i) => m.setAttribute('aria-current', String(i === index)));
-          if (announce) status.textContent = (index + 1) + ' / ' + slides.length + ': ' + String(slides[index].title || '').replace(/\n/g, ' ');
+          if (announce) status.textContent = (index + 1) + ' / ' + slides.length + ': ' + String(slides[index]?.title || '').replace(/\n/g, ' ');
         }
 
         hero.addEventListener('dragstart', (e) => { if (e.target.closest('img')) e.preventDefault(); });
@@ -239,33 +283,59 @@
         });
         setIndex(0, false);
       }
-      setupGestureCarousel(hero,track,slides);
-      const services=document.createElement('nav');services.className='op-service-strip';services.setAttribute('aria-label','Alışveriş bilgileri');
-      const serviceIcons={store:'M3 10h18L19 3H5L3 10Zm2 0v11h14V10M9 21v-7h6v7M3 10a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0',truck:'M1 5h13v12H1zM14 9h5l4 5v3h-9M8 18a2 2 0 1 1-4 0 2 2 0 0 1 4 0Zm12 0a2 2 0 1 1-4 0 2 2 0 0 1 4 0',box:'m12 2 10 5v10l-10 5-10-5V7l10-5Zm0 10v10M2 7l10 5 10-5M7 4.5l10 5',help:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-12-3a3 3 0 1 1 5 2c-2 1-2 1-2 3m0 3h.01'};
-      for(const [path,title,description,symbol] of [['/hakkimizda','Bizi tanı','Olta Pazarı hakkında','store'],['/iptal-ve-iade-politikasi','Kargo / İade','Koşulları önceden öğren','truck'],['/teklif','Ürün talebi','Aradığın ürünü bize bildir','box'],['/destek-merkezi','Yardım','Sorularına yanıt bul','help']]){
-        const source=findLink(path);if(!source)continue;const a=link(source),copy=document.createElement('span'),titleNode=document.createElement('strong'),text=document.createElement('span');copy.className='op-service-copy';text.className='op-service-description';titleNode.textContent=title;text.textContent=description;copy.append(titleNode,text);
-        const svg=document.createElementNS('http://www.w3.org/2000/svg','svg'),shape=document.createElementNS('http://www.w3.org/2000/svg','path');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1.6');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');svg.setAttribute('aria-hidden','true');svg.classList.add('op-service-icon');shape.setAttribute('d',serviceIcons[symbol]);svg.append(shape);a.replaceChildren(svg,copy);a.setAttribute('aria-label',title+'. '+description);services.append(a);
+      setupGestureCarousel(hero,track,carouselData);
+      // The service strip can also come from the panel-managed Hero Area block.
+      let services=first('.op-banner-area .op-service-strip');
+      if(services){services.classList.add('op-service-strip');services.setAttribute('aria-label','Alışveriş bilgileri');}
+      else{
+        services=document.createElement('nav');services.className='op-service-strip';services.setAttribute('aria-label','Alışveriş bilgileri');
+        const serviceIcons={store:'M3 10h18L19 3H5L3 10Zm2 0v11h14V10M9 21v-7h6v7M3 10a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0',truck:'M1 5h13v12H1zM14 9h5l4 5v3h-9M8 18a2 2 0 1 1-4 0 2 2 0 0 1 4 0Zm12 0a2 2 0 1 1-4 0 2 2 0 0 1 4 0',box:'m12 2 10 5v10l-10 5-10-5V7l10-5Zm0 10v10M2 7l10 5 10-5M7 4.5l10 5',help:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-12-3a3 3 0 1 1 5 2c-2 1-2 1-2 3m0 3h.01'};
+        for(const [path,title,description,symbol] of [['/hakkimizda','Bizi tanı','Olta Pazarı hakkında','store'],['/iptal-ve-iade-politikasi','Kargo / İade','Koşulları önceden öğren','truck'],['/teklif','Ürün talebi','Aradığın ürünü bize bildir','box'],['/destek-merkezi','Yardım','Sorularına yanıt bul','help']]){
+          const source=findLink(path);if(!source)continue;const a=link(source),copy=document.createElement('span'),titleNode=document.createElement('strong'),text=document.createElement('span');copy.className='op-service-copy';text.className='op-service-description';titleNode.textContent=title;text.textContent=description;copy.append(titleNode,text);
+          const svg=document.createElementNS('http://www.w3.org/2000/svg','svg'),shape=document.createElementNS('http://www.w3.org/2000/svg','path');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1.6');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');svg.setAttribute('aria-hidden','true');svg.classList.add('op-service-icon');shape.setAttribute('d',serviceIcons[symbol]);svg.append(shape);a.replaceChildren(svg,copy);a.setAttribute('aria-label',title+'. '+description);services.append(a);
+        }
       }
       function sectionHeading(section,eyebrow,title,path,label){
-        if(!section)return;let box=section.querySelector(':scope > .title-box')||(section.matches('.prg-home-ABI4')?section.querySelector('.carousel-box > .title-box'):null)||section.querySelector(':scope > .op-section-heading');
+        if(!section)return;
+        let box=section.querySelector(':scope > .title-box')||(section.matches('.prg-home-ABI4')?section.querySelector('.carousel-box > .title-box'):null)||section.querySelector('.op-section-heading');
         if(!box){box=document.createElement('div');box.className='op-section-heading';section.prepend(box);}
-        let h=box.querySelector('h2');if(!h){h=document.createElement('h2');box.append(h);}h.textContent=title;
-        const kicker=document.createElement('span');kicker.className='op-kicker';kicker.textContent=eyebrow;h.before(kicker);
-        if(path){const source=findLink(path);if(source){const a=link(source,label);a.className='op-section-link';box.append(a);}}
+        let h=box.querySelector('h2,.title');
+        // Panel-managed titles win. Fallback text is used only when the source block has no title.
+        if(!h){h=document.createElement('h2');box.append(h);}
+        if(!h.textContent.trim())h.textContent=section.dataset.opTitle||title;
+        if(!box.querySelector('.op-kicker')){
+          const kicker=document.createElement('span');kicker.className='op-kicker';kicker.textContent=section.dataset.opKicker||box.dataset.opKicker||eyebrow;h.before(kicker);
+        }
+        if(path&&!box.querySelector('.op-section-link')){const source=findLink(path);if(source){const a=link(source,label);a.className='op-section-link';box.append(a);}}
       }
-      categories.id='op-categories';sectionHeading(categories,'EKİPMAN KATEGORİLERİ','Ne arıyorsun?','/balikcilik','Tüm kategoriler');
+      categories.id='op-categories';sectionHeading(categories,'EKİPMAN KATEGORİLERİ','Ne arıyorsun?','/balikcilik','Balıkçılık kataloğu');
       if(disciplines){disciplines.id='op-disciplines';sectionHeading(disciplines,'AV TÜRÜNE GÖRE KEŞFET','Avın nerede başlıyor?');}
       const deals=first('.prg-home-AE'),featured=first('.prg-home-BE'),brands=first('.prg-home-ABI4');
       sectionHeading(deals,'SEÇİLİ İNDİRİMLER','Fırsat Avı','/indirimli-urunler','Tüm fırsatlar');sectionHeading(featured,'MAĞAZALARDAN','Bir sonraki avın için','/magazalar','Mağazaları keşfet');sectionHeading(brands,'BİLDİĞİN MARKALAR','Takımına güven','/markalar','Tüm markalar');
       const secondary=banner.querySelector('.op-banner-side');if(secondary){secondary.classList.add('op-secondary-banners');content.append(secondary);}
-      banner.classList.add('op-original-campaign');banner.querySelector('h1')?.replaceWith(Object.assign(document.createElement('h2'),{textContent:banner.querySelector('h1').textContent}));
-      // All original campaigns and destinations stay available, below the primary shop content.
-      const order=[hero,services,categories,disciplines,deals,featured,brands,first('.prg-home-CC'),first('.prg-home-DC'),first('.metro_1'),secondary,banner];
+      banner.classList.add('op-original-campaign');if(managedHero)banner.classList.add('op-source-hero-consumed');banner.querySelector('h1')?.replaceWith(Object.assign(document.createElement('h2'),{textContent:banner.querySelector('h1').textContent}));
+      // Sidebar stays beside the hero only; product/category sections use the full container width.
+      const order=[categories,disciplines,deals,featured,brands,first('.prg-home-CC'),first('.prg-home-DC'),first('.metro_1'),secondary,banner];
       const tail=[...content.children].filter(e=>!order.includes(e));
       [...order.filter(Boolean),...tail].forEach(e=>content.append(e));
+      heroColumn.append(hero,services);
       content.querySelectorAll(':scope > .service').forEach(section=>{const row=section.querySelector(':scope > .products');if(row){row.classList.add('op-product-rail');row.tabIndex=0;row.setAttribute('aria-label',section.querySelector('h2')?.textContent||'Ürünler');}});
     }
     enhanceHomepage();
+    // Keep KMK's campaign countdown (limit-offer/county) in every product card.
+    // Moving it into the image only changes presentation; the source spans and data-end stay intact.
+    function placeCountdowns(){
+      if(!document?.documentElement)return;
+      document.querySelectorAll('.product .limit-offer').forEach(el=>{
+        const image=el.closest('.product')?.querySelector('.product-image');
+        if(image&&!image.contains(el)){el.classList.add('op-countdown');image.append(el);}
+        else if(image)el.classList.add('op-countdown');
+        el.classList.toggle('op-countdown-empty',!el.querySelector('.county-days'));
+      });
+    }
+    placeCountdowns();
+    const countdownRoot=document.querySelector('#main');
+    if(countdownRoot)new MutationObserver(placeCountdowns).observe(countdownRoot,{childList:true,subtree:true});
     // Carousel controls operate on their existing items; no product data or IDs are replaced.
     document.querySelectorAll('.carousel-box').forEach(box=>{
       const rail=box.querySelector('.carousel');if(!rail)return;

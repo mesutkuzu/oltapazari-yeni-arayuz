@@ -67,15 +67,18 @@ def render(path, mode, prefix=None):
     if prefix is None: prefix = '/__kmk/' + mode
     # Site scripts can perform financial/account writes. They are evidence only here.
     # The production package does NOT contain this sanitizer or the offline runtime.
-    for e in soup.select('script, iframe, object, embed, base, meta[http-equiv=refresh]'): e.decompose()
+    for e in soup.select('script, iframe, object, embed, base, meta[http-equiv=refresh], link[href*="fonts.googleapis."], link[href*="fonts.gstatic."]'): e.decompose()
     for e in soup.find_all(True):
         for attr in list(e.attrs):
             if attr.lower().startswith('on'): del e[attr]
+            if attr in ('height', 'width') and str(e.get(attr, '')).strip().lower() == 'auto': del e[attr]
         if e.get('type') == 'hidden' and re.search(r'token|csrf|session|password', e.get('name', ''), re.I):
             e['value'] = ''
         for attr in ['src', 'href', 'action', 'poster', 'data-original', 'data-src']:
             value = e.get(attr)
             if not value or value.startswith(('#', 'data:', 'mailto:', 'tel:')): continue
+            if 'objectObject' in value or '[object Object]' in value:
+                e.attrs.pop(attr, None); continue
             if value.startswith('javascript:'):
                 e[attr] = '#'; continue
             target = urlsplit(urljoin('https://www.oltapazari.com.tr' + page.get('sourcePath', path), value))
@@ -229,9 +232,7 @@ class Handler(BaseHTTPRequestHandler):
                 file=CACHE/'assets'/name
                 return self.reply(file.read_bytes(),mimetypes.guess_type(name)[0] or 'application/octet-stream')
             return self.reply(b'', 'text/plain', 404)
-        if path.startswith('/__concept/'):
-            relative = path[len('/__concept/'):] or 'index.html'
-        elif path.startswith('/kmk/img/oltapazari/'):
+        if path.startswith('/kmk/img/oltapazari/') or re.match(r'^/theme/[A-Za-z0-9_-]+/img/oltapazari/', path):
             name=path.rsplit('/',1)[-1]
             if name not in ['hero-coast-v1.jpg','hero-lake-v1.jpg','hero-boat-v1.jpg']:return self.reply(b'Not found','text/plain',404)
             relative='assets/home/'+name
