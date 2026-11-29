@@ -10,7 +10,7 @@
 - Oturum bilgileri, tokenlar, müşteri verileri ve özel HTML yakalamaları `.local/` dışında kaydedilmez; Git'e eklenmez. Kamusal veri envanteri bile kişisel hesap verisi içermemeli.
 - Bir kaynak bağlantı kırık ise benzer başka bir adrese sessizce yönlendirme. Kaynak sorununu belgeleyip doğrulanmış çözümle düzelt.
 - Yerel HTTP sunucusu canlıya vekil sunucu olmamalı. Yazma işlemleri ve dış ağ kaynakları önizlemede kapalı kalmalı.
-- Bu iş için mevcut `codex/kmk-prototype` dalını kullan. Ana dal GitHub Pages yayınına bağlı olduğu için önizleme onayı almadan ana dala gönderme.
+- Kullanıcının son talimatıyla çalışma dalı `main` oldu; değişiklikleri burada commit edip pushla. Önceki `codex/kmk-prototype` dalı zorunluluğu kaldırıldı. Main, GitHub Pages önizlemesine bağlıdır; bu izin KMK panelinde veya oltapazari.com.tr canlısında değişiklik yapma izni değildir.
 - `node checks/kmk-theme.cjs` kaynak DOM sözleşmelerini denetler; `python3 checks/kmk_server.py` yerel sunucu sınırlarını denetler. Tarayıcı kontrolü için CUA kullan.
 
 - Kullanıcının son talebi: ana önizleme doğrudan canlı site gibi açılmalı; yeni/mevcut/önceki demo kontrolleri müşteri görünümünde bulunmamalı. `/__lab/` yalnız teknik tanı aracıdır. İlk reponun üç slider görseli kullanılmalı.
