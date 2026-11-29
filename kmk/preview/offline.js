@@ -72,6 +72,6 @@
       event.preventDefault();const rail=a.closest('.carousel-box')?.querySelector('.carousel');rail?.scrollBy({left:a.matches('.next')?500:-500,behavior:'smooth'});
     }
   },true);
-  const status=document.createElement('div');status.className='offline-indicator';status.textContent=document.body.dataset.previewSource?'Girişli şablon · Örnek veriler':'Yerel kopya · Canlı işlem yok';if(parent===window&&prefix)document.body.append(status);if(!prefix){const footer=document.querySelector('#footer');if(footer){const hint=document.createElement('p');hint.className='offline-footer-note';hint.textContent='Arayüz önizlemesi · Gerçek sipariş ve ödeme alınmaz.';footer.append(hint);}}
+  const status=document.createElement('div');status.className='offline-indicator';status.textContent=document.body.dataset.previewSource?'Girişli şablon · Örnek veriler':'Statik önizleme · Canlı işlem yok';if(parent===window&&prefix)document.body.append(status);if(!prefix){const footer=document.querySelector('#footer');if(footer){const hint=document.createElement('p');hint.className='offline-footer-note';hint.textContent='Arayüz önizlemesi · Gerçek sipariş ve ödeme alınmaz.';footer.append(hint);}}
   if(parent!==window)parent.postMessage({type:'kmk-page',route:document.body.dataset.previewRoute,title:document.title,mode:document.body.dataset.previewMode},location.origin);
 })();
