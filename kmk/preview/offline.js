@@ -72,6 +72,23 @@
       event.preventDefault();const rail=a.closest('.carousel-box')?.querySelector('.carousel');rail?.scrollBy({left:a.matches('.next')?500:-500,behavior:'smooth'});
     }
   },true);
+  // Preview-only countdown display: source spans/data-end stay authoritative in KMK.
+  function previewCountdowns(){
+    const parse=(value)=>{const m=String(value||'').match(/^(\d{4})[\/.-](\d{1,2})[\/.-](\d{1,2})[ T](\d{1,2}):(\d{2})(?::(\d{2}))?/);if(!m)return null;const d=new Date(+m[1],+m[2]-1,+m[3],+m[4],+m[5],+(m[6]||0));return isNaN(d)?null:d;};
+    document.querySelectorAll('.product .limit-offer[data-end]').forEach(el=>{
+      if(el.querySelector('.county-days')){
+        const target=parse(el.dataset.end),left=target?target-Date.now():-1;
+        if(left<=0){el.style.display='none';return;}
+        const values=[Math.floor(left/86400000),Math.floor(left/3600000)%24,Math.floor(left/60000)%60,Math.floor(left/1000)%60];
+        ['.county-days','.county-hours','.county-minutes','.county-seconds'].forEach((selector,index)=>{const node=el.querySelector(selector);if(node)node.textContent=String(values[index]);});
+        return;
+      }
+      const target=parse(el.dataset.end);if(!target||target<=Date.now()){el.style.display='none';return;}
+      el.innerHTML='<span class="county-days-wrapper first"><span class="county-days loaded">31</span></span><span class="county-hours-wrapper separator-left"><span class="county-hours loaded">18</span></span><span class="county-minutes-wrapper separator-left"><span class="county-minutes loaded">23</span></span><span class="county-seconds-wrapper separator-left last"><span class="county-seconds loaded">51</span></span><div class="clearfix"></div><span class="county-label-days">gün</span><span class="county-label-hours">saat</span><span class="county-label-minutes">dak</span><span class="county-label-seconds">san</span>';
+      el.classList.add('op-countdown');el.classList.remove('op-countdown-empty');el.dataset.opPreviewCountdown='true';
+    });
+  }
+  previewCountdowns();setInterval(previewCountdowns,1000);
   const status=document.createElement('div');status.className='offline-indicator';status.textContent=document.body.dataset.previewSource?'Girişli şablon · Örnek veriler':'Statik önizleme · Canlı işlem yok';if(parent===window&&prefix)document.body.append(status);if(!prefix){const footer=document.querySelector('#footer');if(footer){const hint=document.createElement('p');hint.className='offline-footer-note';hint.textContent='Arayüz önizlemesi · Gerçek sipariş ve ödeme alınmaz.';footer.append(hint);}}
   if(parent!==window)parent.postMessage({type:'kmk-page',route:document.body.dataset.previewRoute,title:document.title,mode:document.body.dataset.previewMode},location.origin);
 })();

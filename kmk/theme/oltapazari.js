@@ -380,6 +380,7 @@
       releaseLegacyRails();
     }
     document.body.classList.add('op-v2');
+    document.documentElement.classList.remove('op-booting');
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();

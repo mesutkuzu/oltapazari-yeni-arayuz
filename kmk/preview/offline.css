@@ -40,3 +40,15 @@ body[data-preview-mode=current] .caroufredsel_wrapper{height:auto!important;widt
 .op-empty-cart h1{font-size:28px;line-height:1.2;margin:0 0 10px;color:#12384e}
 .op-empty-cart p{margin:0 0 20px;color:#526775;font-size:16px;line-height:1.6}
 .op-empty-cart a{display:inline-flex;min-height:44px;align-items:center;padding:10px 16px;border-radius:7px;background:#075e87;color:#fff!important;font-weight:650;text-decoration:none}
+/* Static/local filled cart fallback when no sanitized KMK cart template exists. */
+.op-preview-cart{max-width:880px;margin:8px 0 32px}
+.op-preview-cart h1{font-size:clamp(24px,3vw,32px);margin:0 0 12px;color:#12384e}
+.op-preview-cart-list{display:grid;gap:10px;margin:18px 0}
+.op-preview-cart-row{display:grid;grid-template-columns:72px minmax(0,1fr) auto auto auto;gap:14px;align-items:center;padding:12px;border:1px solid #dce5eb;border-radius:10px;background:#fff}
+.op-preview-cart-row img{width:72px;height:72px;object-fit:contain;border-radius:7px;background:#f6f9fb}
+.op-preview-cart-info{display:grid;gap:4px;min-width:0}.op-preview-cart-info a{font-weight:650;color:#12384e!important;font-size:14px;line-height:1.4}.op-preview-cart-info span{font-size:12px;color:#526775}
+.op-preview-cart-qty{display:flex;align-items:center;gap:4px}.op-preview-cart-qty button{width:36px;height:38px;border:1px solid #c5d8e3;border-radius:6px;background:#edf4f8;color:#12384e;font-size:18px;cursor:pointer}.op-preview-cart-qty span{min-width:24px;text-align:center;font-weight:700}
+.op-preview-cart-row>strong{white-space:nowrap;color:#12384e}.op-preview-cart-row .product-remove{border:0;background:transparent;color:#9b3c3c;font-size:13px;font-weight:650;cursor:pointer;padding:10px}
+.op-preview-cart-total{text-align:right;font-size:20px;font-weight:750;color:#12384e;margin:6px 0 18px}
+.op-preview-cart .btn-success{min-height:48px;padding:10px 22px;border:0;border-radius:7px;background:#075e87;color:#fff;font-weight:700;cursor:pointer}
+@media(max-width:600px){.op-preview-cart-row{grid-template-columns:58px minmax(0,1fr);gap:10px}.op-preview-cart-row img{width:58px;height:58px}.op-preview-cart-qty{grid-column:2}.op-preview-cart-row>strong{grid-column:2}.op-preview-cart-row .product-remove{grid-column:2;justify-self:start;padding-left:0}}

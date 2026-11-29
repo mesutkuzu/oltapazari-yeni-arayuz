@@ -31,6 +31,15 @@ def with_base(path):
 
 
 def rewrite_html(html):
+    html = re.sub(
+        r'(<head[^>]*>)',
+        r'\1<style>html.op-booting body{visibility:hidden}</style>'
+        r'<script>document.documentElement.classList.add("op-booting");'
+        r'setTimeout(function(){document.documentElement.classList.remove("op-booting")},2500)</script>',
+        html,
+        count=1,
+        flags=re.I,
+    )
     if LINK_PREFIX:
         html = re.sub(r'(\b(?:href|src|action|poster|data-src|data-original)=["\'])/(?!/)', lambda m: m.group(1) + LINK_PREFIX + '/', html)
         html = html.replace('url(/', 'url(' + LINK_PREFIX + '/')
