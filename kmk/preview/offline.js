@@ -50,6 +50,7 @@
     if(a.matches('.alert .close')){event.preventDefault();a.closest('.alert').remove();return;}
     if(a.closest('#menu-cart-data')||a.getAttribute('href')===prefix+'/sepetim')return;
     if(a.matches('[data-toggle="modal"],.product-quick,#addQuickProduct,[id*=addCart],[id*=addBasket]')){
+      if(document.body.dataset.previewCompat==='true'&&a.matches('[data-toggle="modal"]')&&['#modalWishlist','#modalLogin','#modalAskStore','#modalAskUser'].includes(a.getAttribute('data-target')))return;
       event.preventDefault();note('Kaynak KMK kontrolü korundu. Bu oturum anonim bir sayfa kopyasıdır; ürün ekleme, favori ve satıcıya mesaj işlemi canlıya gönderilmez.');return;
     }
     if(a.matches('.user-area')){event.preventDefault();location.href=prefix+(fixtureRoutes['/hesabim']||'/giris');}

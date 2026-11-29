@@ -28,6 +28,8 @@ python3 scripts/kmk_serve.py --port 4173
 
 [Tasarım laboratuvarı](http://127.0.0.1:4173/) mevcut/yeni görünüm, önceki demo, sayfa seçimi ve 320/390/768 px çerçevelerini sunar. [Doğrudan yeni tema](http://127.0.0.1:4173/__kmk/new/) ayrıca açılabilir.
 
+[Sunum bileşeni uyumluluk deneyi](http://127.0.0.1:4173/__compat/new/) yakalanmış jQuery, Migrate, Bootstrap, touchSwipe ve carouFredSel dosyalarını yerelden yükler. Özgün `main.js` içinden yalnız `carousel()` sunum fonksiyonu çalıştırılır. Bu, güvenli HTML önizlemesinden ayrı, dar kapsamlı bir çakışma deneyidir; KMK hesap/sepet/ödeme motorunu çalıştırmaz. CSP ve yazma engelleri burada da geçerlidir.
+
 Yakalama yalnız herkese açık GET istekleri yapar; çerez veya kimlik bilgisi kullanmaz. `.local/kmk` tekrar üretilebilir, Git'e girmez. Sunucu yalnız `127.0.0.1` dinler; ağ geçidi değildir. Site formu POST/PUT/PATCH/DELETE işlemleri 405 döner. Laboratuvarın ayrı yerel şablon içe aktarma aracı yalnız aynı origin'den JSON kabul eder; bu bir KMK yazma servisi değildir. Eksik sayfa, 404 ve açıklamayla görünür; başka sayfa gibi taklit edilmez.
 
 Girişli alıcıdan alınan yedi anonimleştirilmiş düzen örneği yalnız bu bilgisayardadır. Yeniden yakalama komutu kimlik doğrulamadığı için bunları yeniden oluşturmaz. Yeni hesap durumu gerektiğinde oturum tarayıcıda kullanıcı tarafından açılır; değerleri temizlenen şablon laboratuvarın içe aktarma alanından eklenir. Kimlik bilgileri veya çerezler araçlara aktarılmaz.
@@ -38,4 +40,4 @@ Sunucu sınırları için `python3 checks/kmk_server.py`; bu bilgisayardaki giri
 
 ## İddia sınırı
 
-Kaynak HTML, aynı CSS/JS ve korunan form sözleşmeleri **görünüm sadakatinin temeli**dir. Yerelde KMK'nin özgün sunucu betikleri çalıştırılmaz. Bu nedenle yerel görünüm tek başına canlı betik çakışmalarını, oturum yetkilerini, stok/ödeme doğruluğunu veya tüm durumların birebirliğini kanıtlamaz. Açık kalan kanıtlar [kabul dosyasında](ACCEPTANCE.md) izlenir.
+Kaynak HTML, aynı CSS/JS ve korunan form sözleşmeleri **görünüm sadakatinin temeli**dir. Olağan önizlemede KMK'nin özgün betikleri çalıştırılmaz; ayrı uyumluluk deneyinde yalnız yukarıdaki sunum bileşenleri çalışır. Bu nedenle yerel görünüm tek başına tüm canlı betik çakışmalarını, oturum yetkilerini, stok/ödeme doğruluğunu veya tüm durumların birebirliğini kanıtlamaz. Açık kalan kanıtlar [kabul dosyasında](ACCEPTANCE.md) izlenir.

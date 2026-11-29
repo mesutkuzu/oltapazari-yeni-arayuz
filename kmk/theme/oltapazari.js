@@ -119,10 +119,30 @@
     // Carousel controls operate on their existing items; no product data or IDs are replaced.
     document.querySelectorAll('.carousel-box').forEach(box=>{
       const rail=box.querySelector('.carousel');if(!rail)return;
-      box.querySelectorAll('.next,.prev').forEach(button=>button.addEventListener('click',e=>{
+      box.querySelectorAll('.next,.prev').forEach(button=>{
+        button.classList.add('op-rail-control');
+        if(!button.hasAttribute('aria-label'))button.setAttribute('aria-label',button.classList.contains('next')?'Sonraki ürünler':'Önceki ürünler');
+        button.addEventListener('click',e=>{
         e.preventDefault();e.stopImmediatePropagation();rail.scrollBy({left:button.classList.contains('next')?rail.clientWidth*.8:-rail.clientWidth*.8,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
-      },true));
+        },true);
+      });
     });
+    // KMK's measured-width carousel and CSS scroll lists must not own the same rail.
+    // Use the destroy event implemented by the observed carouFredSel 6.2.1 library.
+    // Product galleries (#thumblist) and other slider types are not selected here.
+    function releaseLegacyRails(){
+      const jq=window.jQuery;if(!jq?.fn?.carouFredSel)return;
+      document.querySelectorAll('.carousel-box .carousel').forEach(rail=>{
+        if(jq(rail).data('_cfs_isCarousel'))jq(rail).trigger('_cfs_triggerEvent',['destroy',true]);
+      });
+    }
+    if(window.jQuery?.fn?.carouFredSel){
+      const root=document.querySelector('#main');
+      if(root)new MutationObserver(releaseLegacyRails).observe(root,{childList:true,subtree:true});
+      window.jQuery(()=>requestAnimationFrame(releaseLegacyRails));
+      window.addEventListener('load',releaseLegacyRails,{once:true});
+      releaseLegacyRails();
+    }
     document.body.classList.add('op-v2');
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();

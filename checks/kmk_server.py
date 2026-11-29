@@ -54,6 +54,23 @@ class PreviewTests(unittest.TestCase):
             _,_,data=self.request('/kmk/theme/'+filename)
             self.assertEqual(data,(ROOT/'kmk/theme'/filename).read_bytes())
         self.assertEqual(self.request('/kmk/fonts/op-dm-sans-latin.woff2')[0],200)
+    def test_compatibility_harness_is_local_and_presentation_only(self):
+        status,headers,data=self.request('/__compat/new/')
+        self.assertEqual(status,200);soup=BeautifulSoup(data,'html.parser')
+        self.assertEqual(soup.body['data-preview-compat'],'true')
+        scripts=[e['src'] for e in soup.select('script[src]')]
+        self.assertTrue(all(src.startswith('/') and not src.startswith('//') for src in scripts))
+        self.assertNotIn('/__asset/theme/progressive/component/main.js',scripts)
+        self.assertFalse(soup.select('script:not([src])'))
+        self.assertTrue(all(not any(k.startswith('on') for k in e.attrs) for e in soup.find_all(True)))
+        self.assertIn("connect-src 'self'",headers['Content-Security-Policy'])
+        status,_,runtime=self.request('/__compat-runtime.js')
+        self.assertEqual(status,200)
+        self.assertIn(b'function carousel()',runtime)
+        self.assertNotIn(b'function thumblist()',runtime)
+        self.assertNotIn(b'$.ajax',runtime)
+        self.assertNotIn(b'XMLHttpRequest',runtime)
+        for src in scripts:self.assertEqual(self.request(src)[0],200,src)
     def test_all_declared_assets_exist(self):
         for file in module.MANIFEST['assets'].values():self.assertTrue((module.CACHE/file).is_file(),file)
     def test_authenticated_fixtures_have_no_upstream_handlers_or_values(self):

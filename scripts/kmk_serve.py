@@ -147,6 +147,19 @@ class Handler(BaseHTTPRequestHandler):
             manifest = current_manifest()
             summary = {'capturedAt': manifest['capturedAt'], 'pages': manifest['pages'], 'assetCount': len(manifest['assets']), 'errors': manifest['errors']}
             return self.reply(json.dumps(summary, ensure_ascii=False).encode(), 'application/json')
+        if path == '/__compat-runtime.js':
+            source=(CACHE/MANIFEST['assets']['/theme/progressive/component/main.js']).read_text()
+            start=source.index('function carousel()')
+            end=source.index('function thumblist()',start)
+            runtime=source[start:end]+'''\ndocument.addEventListener('DOMContentLoaded',function(){carousel();document.body.dataset.compatInitialized=String(jQuery('.carousel-box .carousel').filter(function(){return jQuery(this).data('_cfs_isCarousel');}).length);});'''
+            return self.reply(runtime.encode(),'text/javascript; charset=utf-8')
+        if path == '/__compat/new/':
+            soup=BeautifulSoup(render('/','new'),'html.parser')
+            for name in ['jquery-3.6.2.min.js','jquery-migrate-3.4.0.min.js','bootstrap-3.4.1.min.js','jquery.touchSwipe.min.js','jquery.carouFredSel-6.2.1-packed.js']:
+                soup.head.append(soup.new_tag('script',src='/__asset/theme/progressive/component/'+name))
+            soup.body['data-preview-compat']='true'
+            soup.body.append(soup.new_tag('script',src='/__compat-runtime.js'))
+            return self.reply(str(soup).encode())
         match = re.match(r'^/__kmk/(new|current)(/.*)$', parsed.path)
         if match:
             route = match[2] + ('?' + parsed.query if parsed.query else '')

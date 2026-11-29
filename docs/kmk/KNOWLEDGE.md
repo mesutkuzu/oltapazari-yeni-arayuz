@@ -87,6 +87,8 @@ Kullanıcı daha sonra Codex tarayıcısında üye girişi yaptı. Gerçek alıc
 
 Yerel kopyada sunucunun özgün betikleri, harici iframe'ler ve olay öznitelikleri çalıştırılmıyor; kaynak HTML üzerinde görünüm geliştiriliyor. Bu koşul, veri ve işlem güvenliği sağlar fakat gerçek oturum/ödeme/filtre davranışını birebir simüle etmez. Canlıya uyumluluk için özgün betiklerle ayrı doğrulama gereklidir.
 
+Ayrı `/__compat/new/` deneyinde yalnız yakalanmış jQuery/Migrate/Bootstrap/touchSwipe/carouFredSel ve özgün `carousel()` sunum fonksiyonu yerelden çalıştırıldı. Özgün carouFredSel 6.2.1, `_cfs_isCarousel` durumunu ve `_cfs_triggerEvent` → `destroy` olayını kullanıyor. Yeni temanın CSS kaydırma listelerinde bu eski motorun ölçü/olay sahipliği bırakılıyor; `#thumblist` ürün galerisi bu seçime dahil değil. Beş başlangıç, ürün listesi ileri/geri hareketi ve özgün Bootstrap favori penceresi tarayıcıda doğrulandı. Tam `main.js`, hesap/sepet işleyicileri ve kaynak satır içi kodlar bu deneyde de çalıştırılmadı. Sonuç tüm KMK işlevlerinin kanıtı olarak genişletilmez.
+
 Altı mevcut kategori adresi kaynakta 404 döndü: `/tekli-igneler`, `/uclu-igneler`, `/jigheadler`, `/offset-igneler`, `/assist-igneler`, `/sazan-igneleri`. Yanlış bir adrese sessizce yönlendirmek yerine bu kaynak sorunu açık olarak tutuluyor. Katalogdaki 7.972 kaydın tamamı indirildi iddiası yoktur.
 
 ## Sonraki araştırmada izlenecek sıra
