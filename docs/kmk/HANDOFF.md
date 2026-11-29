@@ -148,3 +148,14 @@ Yeni yerel paket `c0a421ce7b38`, tarayıcı paketi `d577c7368e58`. Bunlar üreti
 Yeni paket `data-op-page-classes="none"` ile kapalı başlar. Sınıf listesi yalnız gözlenmiş `prg-*` body sınıflarını seçer; müşteri/oturum yüzdesi canary sistemi değildir. `prg-category` blogu da kapsadığından toplu açılmaz. Bu özellik güvenli sunucu yükleme noktasını kanıtlamaz; ortak header/eklentiler alanında yeniden deneme yapma.
 
 Yerel önizleme sunucusunda `data-src` uzak görsel eşlemesi, eski sonuç toplamı, 48 ürün kesilmesi ve eksik sıralama DOM üretimi düzeltildi. Önizleme/simülasyon üretim paketi değildir. Kaynak sıralama yönünün `.val()` / `[value=""]` farkından kaybolabilmesi yalnız izole kod bulgusudur; native motor tasarım içinde yamalanmadı. Gerçek KMK artan/azalan testi açık kalır.
+
+
+## Son durum — kullanıcının mobil/masaüstü ekran görüntülerine göre düzeltme
+
+Dal codex/kmk-prototype. Panel/prod yazması yok. Önceki eski-kurulu-eklenti notunu güncelle: Chrome'da **ff9b887a1418** gerçekten yenilendi; ayrıntılarda version_name ile görüldü. Yerel aktarım adayı **ffd15a864a9b**. Güvenli sunucu bağlama hâlâ çözülmedi; ortak header/eklenti alanına dosya ekleme veya üçüncü temayı etkinleştirme.
+
+Hero masaüstü 300 px; kategori sütunu 220 px genişliğinde ve hero+hizmet alanıyla aynı 388 px yüksekliğinde kayıyor. 1280 px ilk ekranda ekipman kartları görülüyor. Mobil ana CTA tam satır, ikincil bağlantı altında; legacy KMK arama açıklamasını value'da gösteren davranış handler'ı silmeden temizlendi. Yan kampanya kontrastı, alt kart düğme hizası, bülten iç kenarlığı/ikon sıkışması ve mobil mail bağlantısı düzeltildi.
+
+13 ana sayfa alt bölümü × masaüstü/mobil ekran görüntüleri; header/hero/hizmetler, tablet ve kategori/filtre ek kontrolleri yapıldı. Gerçek KMK önizlemesinde ana sayfa ve dış Google yorum bloğu ayrıca incelendi. Son bülten CSS düzeltmesi yerelde doğrulandı, Chrome sürümü yenilendi; ardından native erişim noWindowsAvailable verdi. Native bülten son görüntüsü ve gerçek slider sürükleme hâlâ açık; kabul edilmiş gibi aktarma. Fiziksel iOS/Android yok. Ayrıntılı kanıt ve kapsam UI-AUDIT.md / ACCEPTANCE.md / BROWSER-PREVIEW.md içinde.
+
+pnpm test (316 kaynak + tüm alt kontroller) ve son browser bundle testi geçti. Yerel 4173 sunucusu açık bırakılır. Kaynaklar commitlenip yalnız çalışma dalına gönderilir; main/GitHub Pages değiştirilmez.

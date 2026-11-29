@@ -66,3 +66,12 @@ Aktarım paketi ek koruması: `--editor-files` artık reddedilir. Bu seçenek su
 ## Sonraki yerel UX revizyonu
 
 Araştırma ve mobil/masaüstü düzeltmelerinden sonra kaynaklardan `d577c7368e58` eklenti paketi üretildi. Bu üretim Chrome'daki kurulu `a3c3c62764c3` sürümünü otomatik yenilemez. Yeni kaynaklar yerel CUA ve DOM/izolasyon kontrolleriyle incelendi; bu revizyon için gerçek KMK motorunda yeni tam kabul yapılmadı. Güncel rapor [UI-AUDIT.md](UI-AUDIT.md). Mevcut izin kapsamını büyüten manifest değişikliği yok; KMK sunucusu/paneli bu turda değiştirilmedi.
+
+
+## Son kurulu sürüm — görsel düzeltme turu, 29 Kasım 2026
+
+Önceki kurulu-eski-sürüm notunu bu kayıt günceller: Chrome eklentisinin Yeniden Yükle düğmesi kullanıldı, ayrıntılarda **0.1.0 (ff9b887a1418)** görüldü ve KMK önizlemesi yenilendi. Üretici artık manifest version_name içine kaynak hash'ini koyar; yalnız paket üretildi mesajı kurulum kanıtı sayılmaz. İzin kapsamı değişmedi.
+
+Gerçek KMK ana sayfasında masaüstü üstten alta bölümler, Google yorum bloğu ve telefon çerçevesi ekran görüntüleri incelendi. Kısa arama placeholder'ı, tek satırlı tam genişlikte mobil CTA, 300 px masaüstü hero, sınırlı kategori sütunu ve hizalı alt çağrılar görüldü. Son bülten kenarlık/ikon değişikliği yerelde görüldü ve bu sürüme dahil edildi; yenilemeden sonra native Chrome erişimi noWindowsAvailable verdiğinden son bültenin native görüntüsü ayrıca kabul edilmedi.
+
+Native mouse sürükleme ile slayt değişimi bu tur da kanıtlanmadı; gerçek dokunmatik cihaz kabulü açık. Eklenti gerçek alışveriş motorunu değiştirmez ve test hesabı/veritabanı oluşturmaz. Panel/prod yazması yapılmadı. Ayrıntılar [UI-AUDIT.md](UI-AUDIT.md).

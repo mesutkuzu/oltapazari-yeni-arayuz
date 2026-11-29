@@ -10,6 +10,9 @@ function load(route,htmlRoute=route,prepare=()=>{}){
  dom.window.HTMLDialogElement.prototype.showModal=function(){this.open=true;};
  prepare(dom.window.document);dom.window.eval(source);dom.window.document.dispatchEvent(new dom.window.Event('DOMContentLoaded'));return dom;
 }
+const legacy=load('/'),legacyInput=legacy.window.document.querySelector('#search-form input[name=w]');
+assert.equal(legacyInput.value,'','Legacy source hint must not appear as a typed search query');
+assert(legacyInput.getAttribute('onblur').includes('this.value'),'Original KMK blur handler remains intact');legacy.window.close();
 const search=load('/arama?w=misina','/',d=>d.querySelector('#search-form input[name=w]').value='');
 const query=search.window.document.querySelector('#search-form input[name=w]');
 assert.equal(query.value,'misina');assert.equal(query.name,'w');

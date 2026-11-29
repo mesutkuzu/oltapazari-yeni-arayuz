@@ -186,3 +186,14 @@ Son kaynak doğrulaması: `node checks/kmk-theme.cjs` 316/316, `node checks/kmk-
 - Aday `c0a421ce7b38`, tarayıcı paketi `d577c7368e58`. Kaynak CSS/JS hash/byte eşitliği ve kapalı `data-op-page-classes="none"` doğrulandı. Önizleme, özel veri, vendor temel dosyaları paket dışında. Paketler yalnız yerelde üretildi; Chrome'da kurulu önceki sürüm otomatik yenilenmedi.
 
 Açık kapılar: güvenli sunucu bağlama/ortak ayar izolasyonu, son sürümün gerçek KMK yükleme sırası ve tüm işlem/hata durumları, fiziksel iOS/Android ve yayın onayı. Kaynak sıralama yönü için `.val()`/boş öznitelik bulgusu ayrıca gerçek motor testine alınmalı. Bu eksikler nedeniyle kusursuz/tek adım geçiş iddiası yok; mevcut pasif tema etkinleştirilmez.
+
+
+## Ekran görüntüsü temelli düzeltme turu — 29 Kasım 2026
+
+- Kullanıcının gösterdiği hatalar doğrultusunda hero yüksekliği, kategori sütunu, mobil CTA, arama açıklaması, kampanya kontrastı, alt kart hizası ve bülten alanı düzeltildi. **Taşma 0 sonucu bu hataların bulunmadığı anlamına gelmiyordu.** Bölüm ve ekran bazında görsel kayıt [UI-AUDIT.md](UI-AUDIT.md) içindedir.
+- `pnpm test` tekrar geçti: 316 kaynak DOM sözleşmesi, ana sayfa/pointer/klavye, yönetilen hero, sayaç, yerel sunum/simülasyon, sekiz müşteri düzeni ve kullanılabilirlik. Yeni regresyon özgün arama açıklamasının yazılmış sorgu gibi kalmamasını ve KMK blur handler'ının korunmasını denetler.
+- Son `node checks/kmk-browser-preview.cjs` geçti: ortak kaynak, bağlam sınırı, normal mağaza DOM'unun değişmemesi, üç özgün görsel ve tekrarsız etkinleştirme. Bu test gerçek işlem onayı değildir.
+- Son aday **ffd15a864a9b**, Chrome eklentisi **ff9b887a1418**. Eklenti gerçekten yenilendi; version_name Chrome ayrıntılarında görüldü. Paket CSS/JS kaynaklarıyla hash eşitliği ayrıca denetlenir. Yerel sunucu kodu bu tur değişmedi.
+- Native KMK önizlemesi masaüstü ana sayfa ve telefon çerçevesinde görüldü. Harici Google yorumları iki ölçekte ayrıca görüldü. Son bülten CSS'si yerelde doğrulandı; native bağlantı kesintisinden sonra son küçük değişikliğe native görsel kabul eklenmedi.
+
+**Üretim NO-GO devam eder:** fiziksel cihaz, native mouse/parmak jesti, gerçek alıcı akışlarının son sürümü ve güvenli sunucu bağlama açık. Normal mağaza sekmesi bu tur yeniden görsel kabulden geçirilmedi; sunucu/panel zaten değiştirilmedi. Yeni adayın üretilmesi pasif temayı etkinleştirme izni değildir.

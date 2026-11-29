@@ -59,6 +59,7 @@ def main():
         'manifest_version': 3,
         'name': 'Olta Pazarı — Yerel Tasarım Önizlemesi',
         'version': '0.1.0',
+        'version_name': '0.1.0 (' + version + ')',
         'minimum_chrome_version': '111',
         'description': 'Yalnız /preview?oltapazariyeni içindeki mağaza çerçevesine yerel tasarımı uygular.',
         'content_scripts': [{

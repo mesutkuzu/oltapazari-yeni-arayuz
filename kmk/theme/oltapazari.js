@@ -167,6 +167,13 @@
     // Search keeps KMK name=w, method, submit listener and autocomplete container.
     const input=search.querySelector('input[name=w]');
     if(input){input.setAttribute('aria-label','\u00dcr\u00fcn, marka veya ma\u011faza ara');input.setAttribute('placeholder','\u00dcr\u00fcn, marka ara');}
+    if(input){
+      // KMK's legacy inline blur writes its prompt into value; retain the handler,
+      // then restore an empty value so the real short placeholder can be shown.
+      const hint='\u00dcr\u00fcn, marka veya ma\u011faza ara';
+      const clearPrompt=()=>{if(input.value===hint&&new URL(location.href).searchParams.get('w')!==hint)input.value='';};
+      clearPrompt();input.addEventListener('blur',()=>queueMicrotask(clearPrompt));
+    }
     if(document.body.hasAttribute('data-preview-prefix'))search.addEventListener('submit',e=>{if(search.getAttribute('action'))return;const value=input?.value.trim();if(!value)return;e.preventDefault();location.href=basePrefix+'/arama?w='+encodeURIComponent(value);},true);
     if(input&&!input.value.trim()&&canonicalPath(location.href)==='/arama'){
       const query=new URL(location.href).searchParams.get('w');

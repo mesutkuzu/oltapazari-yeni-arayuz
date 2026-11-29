@@ -55,3 +55,23 @@ Kaynak sözleşmeleri, yerel sunum/simülasyon, hesap düzenleri, yeni kullanıl
 Kaynak sıralama kodunda ayrıca araştırma bulgusu var: yön `.val()` ile değiştirilirken `collectData()` boşluğu `[value=""]` özniteliğinden kontrol ediyor. Başlangıç `r=""` olduğunda izole kaynak/jQuery deneyi yönün query'den düşebildiğini gösterdi. Gerçek Chrome KMK uçtan uca kanıtı yok; görünüm çalışması içinde motor sessizce yamalanmadı. Son gerçek motor kabulünde artan/azalan yön özellikle sınanmalı.
 
 Fiziksel iOS/Android, kaynak kırık iki alias, güvenli sunucu bağlama, gerçek KMK stok/varyant/kargo/kupon/oturum/ödeme ve hata durumları açık. Güncel Chrome'da kurulu eski önizleme sürümünün testi yeni yerel revizyonun motor kabulü diye aktarılmaz. Yeni paket üretmek kurulu eklentiyi otomatik yenilemez. Üretim kararı hâlâ **NO-GO**; güvenli aşamalar [ROLLOUT-PLAN.md](ROLLOUT-PLAN.md) içindedir.
+
+
+## Kullanıcının ekran görüntülerinden sonra yapılan görsel düzeltme — 29 Kasım 2026
+
+Önceki 80 durumluk taşma ölçümü, kullanıcının gösterdiği dev hero, uzun kategori sütunu ve mobilde üç satıra kırılan dar düğmeleri yakalamadı. Bu ölçüm görsel kabul olarak kullanılmamalı. Bu devam turunda CUA ile ekran görüntüsü alınıp bölüm bölüm incelendi; panel/prod yazması yapılmadı.
+
+| Alan | Son düzeltme ve görülen sonuç |
+|---|---|
+| Masaüstü giriş alanı | Hero 300 px. 1280×900 ölçümünde hero+hizmet alanı 388 px, kategori sütunu 220×388 px; sütun kendi içinde kayıyor ve sayfanın devamını aşağı itmiyor. Sonraki ana içerik 24 px aralıkla başlıyor. Header 138 px. |
+| Mobil hero | Yan yana iki dar kutu yerine tam genişlikte 44 px ana düğme ve altında 44 px hedefli ikincil metin bağlantısı. 375 px ekranda her ikisi 307 px genişliğinde, tek satır; hero yaklaşık 311 px. 320 px KMK telefon çerçevesinde de metinler ve beşli alt menü görüldü. Link hedefleri korunuyor. |
+| Arama | KMK'nin eski inline blur olayı açıklamayı gerçek input değerine yazıyordu. Handler/GET/alan adı korunarak yalnız bu açıklama değeri boşaltılıyor; kısa placeholder görünüyor. Yazılmış arama sorguları korunuyor. Gerçek KMK telefon çerçevesinde kısa placeholder görüldü; bu tur yeni arama gönderilmedi. |
+| Kampanya metni | Alt yan kampanyanın açık fon üzerinde kaybolan beyaz açıklamasına koyu yazı ve hafif açık arka plan verildi. |
+| Alt çağrılar | Masaüstü üç kartın düğmeleri aynı alt çizgide; mobilde e-posta alanındaki iç içe kenarlık ve alanı daraltan tekrarlı ikonlar kaldırıldı. 320 px yerel son sürümde satır 250 px, input 151 px, düğme 74 px, taşma 0. Kalıcı etiket ve özgün mail_data/mail_button korunur. |
+| Footer | Mobil e-posta bağlantısı iki sütuna bölünmüyor; iletişim/adres, ödeme, sosyal ve uygulama bağlantıları korunuyor. |
+
+Yerelde **13 alt bölümün hem 1280 hem 390 px ekran görüntüsü** incelendi: ekipman kategorileri, av türleri, fırsatlar, mağaza ürünleri, markalar, bireysel ilan çağrısı, bireysel ürünler, kampanya kartları, yan kampanyalar, kaynak kampanya, rehber, alt çağrılar, footer. Header/hero/hizmetler ayrıca 375 px ve masaüstünde; son revizyon 320 px bülten/filtre, 768 px ana sayfa ve 1280 px kategori ekranında görüldü. Kategori fotoğrafı ilk anlık görüntüde yüklenmemişti; sonraki DOM ve ekran incelemesinde gerçek Shimano fotoğrafının naturalWidth>0 olduğu doğrulandı. Görseller yüklenmeden çekilen ilk görüntü son kabul sayılmaz. Ekran görüntüleri CUA çıktılarına verildi; Git'e özel HTML veya müşteri ekranı eklenmedi.
+
+Chrome'da yerel eklenti gerçekten yenilendi; Ayrıntılar ekranındaki **0.1.0 (ff9b887a1418)** görüldü. Önceki “paket üretildi ama kurulu sürüm eski” durumu bu revizyon için geçerli değil. Gerçek KMK önizlemesinde ana sayfa üst/orta/alt bölümleri ve yerelde dış ağ kapalı olduğu için çalışmayan Google yorum widgeti ayrıca masaüstü ve telefon çerçevesinde görüldü. Son bülten CSS düzeltmesinden sonra Chrome bağlantısı noWindowsAvailable verdi; bu son küçük değişikliğin gerçek KMK bülten ekranı yereldeki görüntüyle eşdeğer diye ilan edilmedi.
+
+**Açık sınırlar:** KMK telefon maketi fiziksel iOS/Android değildir. Native Chrome sürükleme denemesinde slayt değişimi görülmedi; jest kabulü açık kalıyor, JSDOM pointer testi bunu kapatmaz. Otomatik oynatma/ileri-geri/durdurma düğmeleri eklenmedi. Gerçek sepet/oturum/sıralama/ödeme işlemleri bu tur gönderilmedi. Güvenli sunucu bağlama ve fiziksel cihaz kabulü tamamlanmadan üretim NO-GO.
