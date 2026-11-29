@@ -107,7 +107,7 @@ Bu kayıt, yukarıdaki sliderın pause/ok/otomatik geçiş kararlarını değiş
 | Üst hesap/sepet görünür mü? | Hayır | Hayır | Hayır | Evet | Evet |
 | Slider düğmesi sayısı | 0 | 0 | 0 | 0 | 0 |
 
-Son doğrulamalar: `kmk-theme.cjs` 316 kaynak sözleşmesi; `kmk-home.cjs` jest/klavye/otoplay yokluğu, menü/odak, ikonlar, sayaç ve hiyerarşi; `kmk-hero-managed.cjs` panel hero sözleşmesi; `kmk-countdown.cjs` `data-end`/county span koruması; `kmk-account.cjs` sekiz temizlenmiş düzen; presentation ve simulation kontrolleri; 12 sunucu izolasyon testi; altı DeepSeek yardımcı testi geçti. Son CSS/JS ile paket `d55682e5e6f0` üretildi. Arşivdeki sekiz tema varlığının SHA-256 ve kaynakla byte eşitliği denetlendi; toplam 11 dosya, önizleme/anahtar/özel HTML içermez.
+Son doğrulamalar: `kmk-theme.cjs` 316 kaynak sözleşmesi; `kmk-home.cjs` jest/klavye/otoplay yokluğu, menü/odak, ikonlar, sayaç ve hiyerarşi; `kmk-hero-managed.cjs` panel hero sözleşmesi; `kmk-countdown.cjs` `data-end`/county span koruması; `kmk-account.cjs` sekiz temizlenmiş düzen; presentation ve simulation kontrolleri; 12 sunucu izolasyon testi; altı DeepSeek yardımcı testi geçti. Son CSS/JS ile paket `01ad872d1b84` üretildi. Arşivdeki sekiz tema varlığının SHA-256 ve kaynakla byte eşitliği denetlendi; toplam 11 dosya, önizleme/anahtar/özel HTML içermez.
 
 ## 29 Kasım yerel refactor sonrası
 
@@ -118,6 +118,7 @@ Son doğrulamalar: `kmk-theme.cjs` 316 kaynak sözleşmesi; `kmk-home.cjs` jest/
 - Sepet sayacı 0 iken gizlenir; >0 iken ürüne bağlı küçük rozet olur. Header dil/kur, kullanıcı ve sepet araçları mobilde alt menüye taşınmıştır.
 - KMK kampanya sayaçları `limit-offer`/`county-*` DOM’u ve `data-end` tarihi korunarak ürün görseli içinde rozete dönüştürüldü; boş yerel placeholder’lar görünmez. `kmk-countdown.cjs` bunu doğrular.
 - `pnpm test`; `kmk-theme`, `kmk-home`, `kmk-hero-managed`, `kmk-countdown`, presentation, simulation ve account kontrollerini çalıştırır. `python3 checks/kmk_server.py` 12/12 geçti.
+- GitHub Pages için `.github/workflows/pages.yml` eklendi: anonim kamusal sayfaları yakalar, aynı tema CSS/JS’iyle statik vitrin üretir ve yalnız deploy artifact’ına koyar. Bu bir KMK yüklemesi değildir; statik vitrinde kaynak JS’in doldurduğu sayaçlar, oturum ve gerçek sepet/ödeme yoktur.
 
 **Açık sınır:** Canlı KMK JavaScript’i, kopya tema ID 8 izolasyonu, dolu sepet/ödeme, gerçek iOS/Android cihaz testi ve panel dosya yükleme bu yerel refactor ile tamamlanmış sayılmaz. Üretim onayı yoktur.
 

@@ -44,6 +44,12 @@ python3 checks/kmk_server.py
 
 Sunucu sınırları için `python3 checks/kmk_server.py`; DeepSeek yardımcısı sınırları için `python3 checks/deepseek_helper.py` çalıştırılır.
 
+## GitHub Pages statik vitrin
+
+`main` dalına yapılan push, `.github/workflows/pages.yml` ile **anonim kamusal KMK sayfalarını** yakalar, aynı tema CSS/JS’iyle statik bir vitrin üretir ve yalnız GitHub Pages deploy artifact’ına koyar. Yakalanmış HTML ve görseller Git’e girmez; `.local/` ve `dist/` Git dışıdır.
+
+Bu Pages çıktısı **canlı KMK mağazası değildir** ve KMK paneline yükleme yapmaz. Statik olduğu için kaynak JS’in doldurduğu sayaçlar, gerçek sepet/ödeme, Ajax filtreleri ve oturum durumları görünmez. Gerçek parite testi KMK kopya temasında yapılır.
+
 ## Panel paketi
 
 ```sh

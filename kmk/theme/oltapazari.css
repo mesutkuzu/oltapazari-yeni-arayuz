@@ -699,3 +699,34 @@ body.op-v2{--op-blue:#075e87;--op-navy:#12384e;--op-ink:#183749;--op-muted:#5267
  .op-v2 .storyCarouselDisiplinler .carousel>.story{flex:0 0 calc((100% - 32px)/3)!important;width:calc((100% - 32px)/3)!important}
  .op-v2 .carousel-box .carousel>.product,.op-v2 .op-product-rail>.product{flex:0 0 calc((100% - 32px)/3)!important;width:calc((100% - 32px)/3)!important}
 }
+
+/* Final component fixes: native quantity controls, category grid, product copy, account tabs. */
+.op-v2 .numberQuan{display:flex!important;align-items:center;gap:5px;position:relative;min-height:46px;width:auto!important}
+.op-v2 .numberQuan>input{width:56px!important;min-height:44px!important;text-align:center;flex:0 0 56px}
+.op-v2 .numberQuan>.regulator{position:static!important;inset:auto!important;display:flex!important;align-items:center;gap:4px;margin:0!important;float:none!important;vertical-align:middle!important}
+.op-v2 .numberQuan .regulator a{min-width:40px!important;min-height:44px!important;display:inline-flex!important;align-items:center;justify-content:center}
+.op-v2 .prg-category .content>.products{margin-left:0!important;margin-right:0!important;width:100%!important;max-width:100%!important}
+.op-v2 .product-page .post{max-height:none!important;overflow:visible!important}
+.op-v2 .wievbox{display:none!important}
+.op-v2 .header .language-currency-selected{display:flex!important;flex-direction:row!important;align-items:center!important;gap:3px!important;white-space:nowrap!important}
+.op-v2 .header .language-currency-selected>span{display:inline!important;width:auto!important;flex:none!important;white-space:nowrap!important}
+.op-v2 .header .translate-box{min-width:78px}
+@media(max-width:850px) and (min-width:601px){
+ .op-v2 .header #spc-user-menu{width:44px!important;min-width:44px}
+ .op-v2 .header .user-content{display:none!important}
+}
+@media(max-width:768px){
+ .op-v2 .breadcrumb{white-space:normal!important;overflow:visible!important;line-height:1.5!important}
+ .op-v2 .product-page h1,.op-v2 .op-product-heading{font-size:clamp(24px,6vw,30px)!important;line-height:1.3!important}
+}
+@media(min-width:768px){
+ .op-v2.prg-myAccount #sidebar{position:sticky;top:20px;align-self:start;max-height:calc(100dvh - 40px);overflow:auto}
+ .op-v2 .prg-category .sidebar{position:sticky;top:20px;align-self:start;max-height:calc(100dvh - 40px);overflow:auto}
+}
+.op-account-tabs{display:none}
+@media(max-width:767px){
+ .op-v2.prg-myAccount #sidebar{display:none!important}
+ .op-account-tabs{display:flex;gap:8px;overflow-x:auto;padding:0 0 10px;margin:0 0 16px;scrollbar-width:thin}
+ .op-account-tabs a{flex:0 0 auto;min-height:44px;display:inline-flex;align-items:center;padding:9px 13px;border:1px solid var(--op-line);border-radius:999px;background:#fff;font-size:13px;font-weight:650;color:var(--op-ink)!important;white-space:nowrap}
+ .op-account-tabs a[aria-current=page]{background:#eaf3f8;border-color:#b8d4e2;color:var(--op-blue)!important}
+}

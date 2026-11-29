@@ -6,7 +6,7 @@
   if(!state||!Array.isArray(state.cart)||!Array.isArray(state.favorites))state={cart:[],favorites:[]};
   state.cart=state.cart.filter(x=>typeof x.id==='string'&&Number.isInteger(x.qty)&&x.qty>0&&x.qty<=999&&typeof x.variant==='string');
   state.favorites=state.favorites.filter(x=>typeof x==='string');
-  const catalog=fetch('/__catalog').then(r=>{if(!r.ok)throw Error('catalog');return r.json();}).catch(()=>[]);
+  const catalog=fetch(prefix+'/__catalog').then(r=>{if(!r.ok)throw Error('catalog');return r.json();}).catch(()=>[]);
   const money=n=>new Intl.NumberFormat('tr-TR',{style:'currency',currency:'TRY'}).format(n);
   function save(){localStorage.setItem(storageKey,JSON.stringify(state));badges();}
   function badges(){document.querySelectorAll('.cartCount').forEach(x=>x.textContent=state.cart.reduce((sum,x)=>sum+x.qty,0));document.querySelectorAll('.add-wishlist').forEach(a=>{const id=a.closest('[data-productsid]')?.dataset.productsid;if(id){const active=state.favorites.includes(id);a.setAttribute('aria-pressed',String(active));a.title=active?'Favorilerimden çıkar':'Favorilerime ekle';}});}
@@ -19,8 +19,12 @@
 
   async function renderCart(){
     const rows=await catalog,items=state.cart.map(entry=>({...entry,product:rows.find(p=>p.id===entry.id)})).filter(x=>x.product);
-    if(!items.length)return;
-    const response=await fetch('/__cart-template');if(!response.ok){notice('Dolu sepet düzeni bu bilgisayarda henüz bulunmuyor.');return;}
+    if(!items.length){
+      const main=document.querySelector('#main');
+      if(main){const box=document.createElement('div');box.className='op-empty-cart';const heading=document.createElement('h1');heading.textContent='Sepetin boş';const text=document.createElement('p');text.textContent='Henüz bir ürün eklemedin. Kategorilere göz atıp avına uygun ekipmanı seçebilirsin.';const cta=document.createElement('a');cta.href=prefix+'/balikcilik';cta.textContent='Alışverişe başla';box.append(heading,text,cta);main.replaceChildren(box);}
+      return;
+    }
+    const response=await fetch(prefix+'/__cart-template');if(!response.ok){notice('Dolu sepet düzeni bu bilgisayarda henüz bulunmuyor.');return;}
     const parsed=new DOMParser().parseFromString(await response.text(),'text/html'),main=parsed.querySelector('#main');if(!main)return;
     const table=main.querySelector('.shopping-cart-table'),body=table?.querySelector('tbody'),example=body?.querySelector('tr');if(!example)return;
     const rowTemplate=example.cloneNode(true);body.replaceChildren();

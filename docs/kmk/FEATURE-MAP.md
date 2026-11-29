@@ -61,14 +61,21 @@ Kurallar:
 | Satıcı girişi/bağlantıları | Header yardımcı satırında korunur; bu aşamada satıcı ekranı kapsam dışı |
 | Logo, dil/kur, sepet sayacı | Kaynak KMK alanları; 0’da sayaç gizlenir, >0’da küçük rozet |
 
-## 5. Yerel dosya sınırı
+## 5. GitHub Pages statik vitrin
+
+- `.github/workflows/pages.yml` kamusal anonim KMK sayfalarını yakalar, aynı tema CSS/JS’iyle `dist` üretir ve GitHub Pages artifact’ına yükler. Kaynak HTML Git’e girmez.
+- Statik Pages canlı mağaza veya KMK yüklemesi değildir; kaynak JS’in doldurduğu sayaçlar, oturum, Ajax filtreleri ve gerçek sepet/ödeme yoktur.
+- Proje sayfası `/oltapazari-yeni-arayuz/` altında yayınlandığı için export `--base-path` ile üretilir.
+- Parite kabulü yalnız KMK kopya temasında gerçek HTML ve canlı JS ile yapılır.
+
+## 6. Yerel dosya sınırı
 
 - `.local/` yakalanmış HTML, görsel ve anonim şablonları tutar; Git dışıdır.
 - `kmk/release/` aday paketleri Git dışıdır; paket üretmek yayın değildir.
 - Yerel sunucu yalnız `127.0.0.1` dinler; POST/PUT/PATCH/DELETE 405 döner.
 - Hiçbir oturum, çerez, parola veya kişisel değer repoya yazılmaz.
 
-## 6. Açık kalanlar
+## 7. Açık kalanlar
 
 - Kopya tema ID 8’in header’ı boş; izolasyon ve kopya önizleme için ayrıca panel çalışması gerekir.
 - Hero Area bloğu snippet ile güncellenene kadar yerel önizleme fallback hero kullanır.
