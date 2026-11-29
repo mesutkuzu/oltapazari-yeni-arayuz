@@ -30,6 +30,8 @@ python3 scripts/kmk_serve.py --port 4173
 
 [Sunum bileşeni uyumluluk deneyi](http://127.0.0.1:4173/__compat/new/) yakalanmış jQuery, Migrate, Bootstrap, touchSwipe ve carouFredSel dosyalarını yerelden yükler. Özgün `main.js` içinden yalnız `carousel()` sunum fonksiyonu çalıştırılır. Bu, güvenli HTML önizlemesinden ayrı, dar kapsamlı bir çakışma deneyidir; KMK hesap/sepet/ödeme motorunu çalıştırmaz. CSP ve yazma engelleri burada da geçerlidir.
 
+[Widget görsel kontrolü](http://127.0.0.1:4173/kmk/preview/responsive.html) yalnız geliştirici aracıdır: 320/390/442/768/844/1280 px ekranları ve 15 ana sayfa widgetını seçip aynı temayla gösterir. Müşteri gezinmesine veya panel paketine dahil değildir. Kontrol aracının görünmesi ana önizleme olduğu anlamına gelmez; müşteri adresi daima `/` olur.
+
 Yakalama yalnız herkese açık GET istekleri yapar; çerez veya kimlik bilgisi kullanmaz. `.local/kmk` tekrar üretilebilir, Git'e girmez. Sunucu yalnız `127.0.0.1` dinler; ağ geçidi değildir. Site formu POST/PUT/PATCH/DELETE işlemleri 405 döner. Laboratuvarın ayrı yerel şablon içe aktarma aracı yalnız aynı origin'den JSON kabul eder; bu bir KMK yazma servisi değildir. Eksik sayfa, 404 ve açıklamayla görünür; başka sayfa gibi taklit edilmez.
 
 Girişli alıcıdan alınan sekiz anonimleştirilmiş düzen örneği yalnız bu bilgisayardadır. Yeniden yakalama komutu kimlik doğrulamadığı için bunları yeniden oluşturmaz. Yeni hesap durumu gerektiğinde oturum tarayıcıda kullanıcı tarafından açılır; değerleri temizlenen şablon laboratuvarın içe aktarma alanından eklenir. Kimlik bilgileri veya çerezler araçlara aktarılmaz.

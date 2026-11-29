@@ -21,3 +21,5 @@
  .lab-address,.lab-canvas{margin-left:12px;margin-right:12px}
  .lab-footer{padding:0 14px;font-size:10px}
 }
+
+.lab-viewport-preset select{min-height:36px;max-width:140px;border:1px solid #dce5ed;border-radius:7px;background:#fff;color:#29495c;padding:6px;font:12px Lab,Arial,sans-serif}

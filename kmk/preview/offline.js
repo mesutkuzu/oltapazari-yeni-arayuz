@@ -26,7 +26,7 @@
   },true);
   document.querySelectorAll('#search-form input[name=w]').forEach(input=>{
     const placeholder='Ürün, marka veya mağaza ara';
-    if(input.value===placeholder)input.value='';input.placeholder=placeholder;
+    if(input.value===placeholder)input.value='';input.placeholder='Ürün, marka ara';
   });
   function fieldChanged(event){
     if(!event.target.matches('.form-datas input,.form-datas select,.form-datas textarea'))return;

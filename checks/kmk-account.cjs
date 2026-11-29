@@ -12,12 +12,14 @@ const controls=d=>[...d.querySelectorAll('#main input,#main select,#main textare
   assert(records.length>=7,'Expected the seven sanitized customer layouts');
   for(const [route] of records){
     const html=await fetch(base+'/__kmk/new'+route).then(r=>r.text());
-    const dom=new JSDOM(html.replace(/<(script|style|svg)\b[^>]*>[\s\S]*?<\/\1>/gi,''),{url:base+'/__kmk/new'+route,runScripts:'outside-only'});
+    const dom=new JSDOM(html.replace(/<(script|style|svg)\b[^>]*>[\s\S]*?<\/\1>/gi,''),{url:route.endsWith('buyer-favorites')?base+'/hesabim?favorilerim':base+'/__kmk/new'+route,runScripts:'outside-only'});
     const w=dom.window,d=w.document;w.HTMLDialogElement.prototype.showModal=function(){this.open=true;};
     const before=controls(d);w.eval(source);d.dispatchEvent(new w.Event('DOMContentLoaded'));
     assert(d.body.classList.contains('op-v2'),route+': shared theme not applied');
     assert.deepEqual(controls(d),before,route+': native field IDs, names or values changed');
     assert(d.querySelector('.op-mobile-nav').textContent.includes('Favorilerim'));
+    assert(d.querySelectorAll('.op-mobile-nav [aria-current]').length<=1,'Only one current mobile destination');
+    if(route.endsWith('buyer-favorites'))assert.equal(d.querySelector('.op-mobile-nav [aria-current]').textContent.trim(),'Favorilerim');
     assert(![...d.querySelectorAll('.op-v2-menu a')].some(a=>new URL(a.href).pathname.includes('/magaza/magazam')),'Buyer must not receive store-role shortcuts');
     assert(d.querySelector('h1'),route+': account page heading missing');
     if(route.endsWith('buyer-settings')){

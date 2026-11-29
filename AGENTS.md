@@ -16,3 +16,5 @@
 - Kullanıcının son talebi: ana önizleme doğrudan canlı site gibi açılmalı; yeni/mevcut/önceki demo kontrolleri müşteri görünümünde bulunmamalı. `/__lab/` yalnız teknik tanı aracıdır. İlk reponun üç slider görseli kullanılmalı.
 - Yerel alışveriş simülasyonu `kmk/preview/simulation.js` altında kalır; gerçek KMK backend doğrulaması olarak sunulmaz ve panel paketine girmez.
 - Kullanıcı DeepSeek yardımcı kullanımını yetkilendirdi. Yalnız seçilen kamusal kod parçaları için `scripts/deepseek_helper.py` kullanılabilir; sonuçlar ana ajan tarafından doğrulanır. Anahtar/özel kaynak gönderilmez, tekrar döngüsü açılmaz.
+- Sliderda ok, duraklatma veya otomatik geçiş istenmiyor; parmak/mouse kaydırma ve klavye kullanılacak. Hizmet alanları küçük ve ikonlu olmalı.
+- Mobilde hesap/sepet/kategoriler alt navigasyonda birer kez bulunur; üstte tekrar edilmez. Masaüstünde mağaza/marka/rehber ana menüde, satıcı girişi üst yardımcı satırda kalır. Sol sütun yalnız kategori ağacıdır. Tüm widgetlar gerçek tarayıcıda tek tek incelenir; yalnız taşma/sözleşme testi görsel kabul sayılmaz.

@@ -88,3 +88,25 @@ Test sonuçları ve ekran ölçümleri bu dosyanın devamına tarihli olarak ekl
 **Açık sınır:** ikinci sürüm de tam KMK işlem motorunun veya kusursuz üretim geçişinin kanıtı değildir. Stok/varyant, oturum, kupon/kargo/ödeme, kaynak hata adresleri, tema kopyası izolasyonu ve gerçek cihaz maddeleri geçerlidir. Canlı değişiklik yasağı sürüyor.
 
 - Ek kaynak doğrulaması: `/olta-igneleri-jigheadler` yan ağacı dört bozuk aliasın gerçek karşılığını gösterdi. Tekli/üçlü/offset/assist için yeni menüde doğru adresler kullanılıyor; asıl kaynak bağlantıları değiştirilmedi. Altı gerçek alt kategori anonim GET ile ayrıca yakalandı: toplam 316 sayfa, 1.817 varlık. Genel Jighead ve Sazan İğneleri aliasları için aynı kapsamda tek karşılık doğrulanmadı; kaynak kaydı açık.
+
+## Son kullanıcı geri bildirimi: widget ve mantık denetimi — 29 Kasım
+
+Bu kayıt, yukarıdaki sliderın pause/ok/otomatik geçiş kararlarını değiştirir. Kullanıcı bunları istemiyor. Geçmiş testlerin geçmesi görsel kabul olarak kullanılmadı; bu tur widgetlar ayrı ayrı tarayıcı ekranından incelendi.
+
+- Sliderda düğme veya otomatik zamanlayıcı yok. Üç özgün görsel, özgün av türü bağlantıları ve üç dekoratif konum işareti korunuyor. CUA ile gerçek tarayıcıda sola sürükleme 1 → 2, sağa sürükleme 2 → 1, dikey hareket 1 → 1; klavye ile 1 → 2 doğrulandı. Parmak pointer olayları ayrıca DOM testinde sınandı; gerçek iOS/Android cihazı henüz yok.
+- Mobil hesap/sepet yalnız alt menüde. Üstte logo/dil ve tam genişlik arama var; ikinci kategori düğmesi gizlenir. Alttaki kategoriler aynı erişilebilir dialogu açar; kapatınca odak aynı görünür açıcıya döner. Sepet adedi özgün `.cartCount` alanından izlenir; 0 → 3 → 0, gizleme ve sesli durum testi geçti. Favoriler sorgu sayfasında yalnız Favorilerim aktif gösterilir.
+- Mağaza/marka/rehber üst yardımcı satırdan çıkarılıp tek ana menüde tutuldu; satıcı girişi yardımcı satırda kaldı. Sol sütundaki alışveriş kısayolları kaldırıldı; yalnız kaynak kategori ağacı var. Aynı hedefli menü arama sonuçları ayıklandı. Alt kampanya ve footer bağlantıları bağlamında korunuyor.
+- Hizmetler dört SVG ikonlu Bizi tanı / Kargo-İade / Ürün talebi / Yardım bağlantısı. 390/442 px genişlikte dış kutu 76 px, 320 px'de 81 px; önceki 147–183 px alan daraltıldı. Marka başlığının gizlenmesi, beyaz kampanya CTA metni, tam karta uzayan indirim rozeti, 30 px işlem alanı, rehber sabit grid satırları, footer ASIDE genişlikleri ve düğme/metin çakışmaları giderildi.
+- 15 widget grubu incelendi: slider, hizmet, kategori, av türü, fırsat, mağaza ürünleri, marka, bireysel ilan, bireysel ürün, metro kampanya, yan kampanya, kaynak banner, rehber, alt çağrılar, footer. 320/390/442/768/1280 px'de tamamı ölçüldü. Mobil ve masaüstü ekran görüntüleri incelendi; bu tüm ürünlerin veya kullanıcı durumlarının görsel olarak tek tek doğrulandığı anlamına gelmez.
+
+| Son tarayıcı ölçümü | 320 px | 390 px | 442 px | 768 px | 1280 px |
+|---|---:|---:|---:|---:|---:|
+| Sayfa / yatay içerik genişliği | 320/320 | 390/390 | 442/442 | 768/768 | 1280/1280 |
+| Header yüksekliği | 116 | 116 | 116 | 167 | 169 |
+| Slider yüksekliği | 325 | 300 | 300 | 460 | 480 |
+| Üst hesap/sepet görünür mü? | Hayır | Hayır | Hayır | Evet | Evet |
+| Slider düğmesi sayısı | 0 | 0 | 0 | 0 | 0 |
+
+Son doğrulamalar: `kmk-theme.cjs` 316 kaynak sözleşmesi; `kmk-home.cjs` jest/klavye/otoplay yokluğu, menü/odak, ikonlar, sayaç ve hiyerarşi; `kmk-account.cjs` sekiz temizlenmiş düzen ve aktif favoriler; presentation ve simulation kontrolleri; 12 sunucu izolasyon testi; altı DeepSeek yardımcı testi geçti. Son CSS/JS ile paket `b9b082e6f3c8` üretildi. Arşivdeki sekiz tema varlığının SHA-256 ve kaynakla byte eşitliği denetlendi; toplam 11 dosya, önizleme/anahtar/özel HTML içermez.
+
+DeepSeek üç bileşen için uygulanabilir taslak üretti; ana ajan kapsamı düzeltti ve CUA ile inceledi. Son ek inceleme çıktı sınırında kesildi; tam denetim veya test sonucu sayılmadı. Ayrıntı `docs/development/DEEPSEEK.md` içinde. Bu çalışma üretim onayı değildir; gerçek KMK çalışma zamanı, tema izolasyonu, gerçek cihaz ve açık kaynak adresleriyle ilgili yukarıdaki maddeler sürer.

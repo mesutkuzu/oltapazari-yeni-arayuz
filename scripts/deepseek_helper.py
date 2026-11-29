@@ -1,4 +1,4 @@
-"""Bounded, read-only DeepSeek code reviewer. No shell tools or automatic edits."""
+"""Bounded DeepSeek review and implementation-draft helper. No tools or automatic edits."""
 import argparse
 from datetime import datetime, timezone
 import fcntl
@@ -19,13 +19,18 @@ ENDPOINT = 'https://api.deepseek.com/chat/completions'
 MODEL = 'deepseek-flash'
 MAX_CONTEXT_BYTES = 18000
 MAX_OUTPUT_TOKENS = 1800
-DAILY_CALLS = 5
+DAILY_CALLS = 6
 SYSTEM = '''You are a bounded code review helper for an existing KMK marketplace theme.
 Review only the supplied source snippets and task. Do not assume unseen code, live state or tests.
 Do not request credentials, private data, external tools or production changes.
 Return at most 8 concrete findings, each with file:line, severity, evidence and a small fix suggestion.
 If evidence is insufficient, say so. No full rewrites, praise, repeated source dumps or invented tests.
 Your output is advisory; the owner validates every recommendation. Answer concisely in Turkish.'''
+DRAFT_SYSTEM = '''You implement a narrowly scoped change to the supplied KMK marketplace theme.
+Return an applicable code draft, not a review. No tools, commands, credentials, APIs, new dependencies or production changes.
+Use only selectors and structures supplied in the task/source. Preserve native forms, IDs, handlers and destinations.
+Return one complete code fence in the requested language plus at most 3 short explanatory bullets. Keep the patch compact and scoped to the requested component.
+No full file rewrite. The owner manually validates and applies the draft. Do not claim testing.'''
 SECRET = re.compile(r'(?i)(?:\b(?:sk|ghp|github_pat|xox[baprs])[-_][a-z0-9_-]{16,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|\b(?:api[_-]?key|access[_-]?token|password|authorization)\s*[=:]\s*[\'\"][^\'\"\s]{12,}[\'\"])')
 ALLOWED = ('kmk/theme/', 'checks/', 'scripts/kmk_')
 
@@ -57,7 +62,8 @@ def snippet(spec):
     if first < 1 or last < first or last > len(lines): raise ValueError('Invalid line range')
     return relative, '\n'.join(f'{i}: {lines[i-1]}' for i in range(first, last+1))
 
-def payload(task, specs, tokens=MAX_OUTPUT_TOKENS):
+def payload(task, specs, tokens=MAX_OUTPUT_TOKENS, mode="review"):
+    if mode not in ['review','draft']: raise ValueError('Unknown task mode')
     if not task.strip() or len(task) > 1500: raise ValueError('Task must be 1–1500 characters')
     if not 1 <= tokens <= MAX_OUTPUT_TOKENS: raise ValueError('Output limit must be 1–1800 tokens')
     pieces, names = [], []
@@ -68,7 +74,7 @@ def payload(task, specs, tokens=MAX_OUTPUT_TOKENS):
     if len(content.encode()) > MAX_CONTEXT_BYTES: raise ValueError('Context exceeds 18000 UTF-8 bytes; select narrower line ranges')
     if SECRET.search(content): raise ValueError('Possible secret in selected content; request blocked')
     body = {'model': MODEL, 'thinking': {'type': 'disabled'}, 'max_tokens': tokens, 'stream': False,
-            'messages': [{'role': 'system', 'content': SYSTEM}, {'role': 'user', 'content': content}]}
+            'messages': [{'role': 'system', 'content': DRAFT_SYSTEM if mode=='draft' else SYSTEM}, {'role': 'user', 'content': content}]}
     return body, names
 
 def run_review(body, names, dry_run):
@@ -113,8 +119,9 @@ def main():
     commands=parser.add_subparsers(dest='command',required=True)
     commands.add_parser('configure',help='Prompt privately for a key; store only in ignored local state')
     commands.add_parser('status',help='Show readiness, never the key')
-    review=commands.add_parser('review');review.add_argument('--task',required=True);review.add_argument('--file',action='append',required=True)
-    review.add_argument('--max-output-tokens',type=int,default=MAX_OUTPUT_TOKENS);review.add_argument('--dry-run',action='store_true')
+    for mode in ['review','draft']:
+        command=commands.add_parser(mode);command.add_argument('--task',required=True);command.add_argument('--file',action='append',required=True)
+        command.add_argument('--max-output-tokens',type=int,default=MAX_OUTPUT_TOKENS);command.add_argument('--dry-run',action='store_true')
     args=parser.parse_args()
     try:
         if args.command=='configure':
@@ -124,7 +131,7 @@ def main():
             save_private(KEY,key);print('Key saved locally with mode 0600. Not verified with the API.')
         elif args.command=='status':print(json.dumps({'credential_configured':bool(get_key()),'model':MODEL,'daily_request_cap':DAILY_CALLS,'network_request_sent':False}))
         else:
-            body,names=payload(args.task,args.file,args.max_output_tokens);run_review(body,names,args.dry_run)
+            body,names=payload(args.task,args.file,args.max_output_tokens,args.command);run_review(body,names,args.dry_run)
     except (ValueError, OSError, KeyError, json.JSONDecodeError) as error:
         print(str(error),file=sys.stderr);return 1
     return 0

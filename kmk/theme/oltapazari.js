@@ -35,8 +35,9 @@
     const candidates=[...nativeNav.querySelectorAll('a[href]'),...document.querySelectorAll(accountSelectors.join(',')),...document.querySelectorAll('.main-nav a[href], #footer a[href], .application-box a[href]')];
     candidates.forEach(a=>{
       const href=a.getAttribute('href');const label=(a.getAttribute('title')||a.textContent).replace(/Tüm Ürünler/g,'').replace(/\s+/g,' ').trim();
-      if(!href||href.startsWith('#')||href.startsWith('javascript:')||!label||all.has(href+'|'+label))return;
-      all.set(href+'|'+label,{href,label});
+      const destination=presentationHref(href);
+      if(!href||href.startsWith('#')||href.startsWith('javascript:')||!label||all.has(destination))return;
+      all.set(destination,{href,label});
     });
     const menuList=menu.querySelector('.op-menu-list');
     for(const {href,label} of all.values()){const a=document.createElement('a');a.href=presentationHref(href);a.textContent=label;a.dataset.opLabel=label.toLocaleLowerCase('tr-TR');menuList.append(a);}
@@ -63,15 +64,19 @@
     for(const [path,label] of [['/giris','Hesabım'],['/hesabim','Hesabım'],['/sepetim','Sepetim'],['/magazalar','Mağazalar'],['/markalar','Markalar']]){
       const a=findLink(path);if(a&&!menu.querySelector('.op-menu-shortcuts').textContent.includes(label))menu.querySelector('.op-menu-shortcuts').append(link(a,label));
     }
+    const shortcutTargets=new Set([...menu.querySelectorAll('.op-menu-shortcuts a')].map(a=>a.href));
+    groups.querySelectorAll('details:last-child > div > a').forEach(a=>{if(shortcutTargets.has(a.href))a.remove();});
     const toggle=document.createElement('button');toggle.type='button';toggle.className='op-menu-button';toggle.dataset.opMenu='';
     toggle.setAttribute('aria-controls',menu.id);toggle.setAttribute('aria-haspopup','dialog');toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-label','Kategoriler ve hizmetler menüsünü aç');
     toggle.innerHTML='<span aria-hidden="true">☰</span><span>Kategoriler</span>';
     const searchContainer=search.closest('.search-active');searchContainer?.before(toggle);
     document.body.append(menu);
+    let menuOpener=toggle;
+    const openMenu=opener=>{menuOpener=opener;menu.showModal();opener.setAttribute('aria-expanded','true');menu.querySelector('input').focus();};
     const close=()=>{menu.close();toggle.setAttribute('aria-expanded','false');};
-    toggle.addEventListener('click',()=>{menu.showModal();toggle.setAttribute('aria-expanded','true');menu.querySelector('input').focus();});
+    toggle.addEventListener('click',()=>openMenu(toggle));
     menu.querySelector('[data-op-close]').addEventListener('click',close);
-    menu.addEventListener('close',()=>{toggle.setAttribute('aria-expanded','false');toggle.focus();});
+    menu.addEventListener('close',()=>{toggle.setAttribute('aria-expanded','false');menuOpener.setAttribute('aria-expanded','false');menuOpener.focus();});
     menu.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();}});
     menu.addEventListener('click',e=>{if(e.target===menu)close();});
     menu.querySelector('input').addEventListener('input',e=>{
@@ -80,24 +85,39 @@
       menu.querySelector('.op-menu-results').textContent=query?count+' sonuç':'';
     });
     const quickNav=document.createElement('nav');quickNav.className='op-v2-links container';quickNav.setAttribute('aria-label','Alışveriş menüsü');
-    for(const [path,label] of [['/balikcilik','Tüm ekipmanlar'],['/indirimli-urunler','Fırsat Avı'],['/yeni-gelenler','Yeni gelenler'],['/magazalar','Mağazalar'],['/markalar','Markalar'],['/blog','Olta rehberi'],['/satici-ol','Satıcı ol']]){
+    for(const [path,label] of [['/indirimli-urunler','Fırsat Avı'],['/yeni-gelenler','Yeni gelenler'],['/bireysel-ilanlar','Bireysel ilanlar'],['/magazalar','Mağazalar'],['/markalar','Markalar'],['/blog','Olta rehberi']]){
       const a=findLink(path);if(a)quickNav.append(link(a,label));
     }
     header.append(quickNav);
+    // Keep buyer destinations in one primary row; the utility row keeps seller entry.
+    document.querySelectorAll('.top-navbar .navbar-nav > li').forEach(item=>{
+      const source=item.querySelector(':scope > a[href]');
+      if(source&&['/magazalar','/markalar','/blog'].includes(canonicalPath(source.href)))item.classList.add('op-repeated-utility');
+    });
     const mobile=document.createElement('nav');mobile.className='op-mobile-nav';mobile.setAttribute('aria-label','Mobil alışveriş');
     const icons={home:'m3 10 9-7 9 7v11h-6v-7H9v7H3Z',categories:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',user:'M20 21v-2a6 6 0 0 0-6-6h-4a6 6 0 0 0-6 6v2M16 6a4 4 0 1 1-8 0 4 4 0 0 1 8 0',bag:'M5 7h14l2 14H3L5 7ZM8 8V6a4 4 0 0 1 8 0v2',heart:'M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z'};
     const accountPath=userLogged?'/hesabim':'/giris';
+    const favoritePage=new URL(location.href).searchParams.has('favorilerim')||location.pathname.endsWith('/favorilerim');
+    let currentMobileItem=false;
     for(const [path,label,symbol] of [['/','Ana sayfa','home'],['/balikcilik','Kategoriler','categories'],[accountPath,'Favorilerim','heart'],['/sepetim','Sepetim','bag'],[accountPath,'Hesabım','user']]){
       const source=label==='Favorilerim'?document.querySelector('.sub-user-menu '+(accountPath==='/giris'?'.offline-account-menu':'.user-account-menu')+' a[href*="favorilerim"]')||[...document.querySelectorAll('.sub-user-menu a')].find(a=>a.textContent.trim()==='Favorilerim'&&a.closest(accountPath==='/giris'?'.offline-account-menu':'.user-account-menu')):findLink(path);
-      if(source){const item=link(source,label);item.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+icons[symbol]+'"/></svg>');if((canonicalPath(location.href)===path&&label!=='Favorilerim')||(document.body.classList.contains('prg-myAccount')&&label==='Hesabım'))item.setAttribute('aria-current','page');mobile.append(item);}
+      if(source){const item=link(source,label);item.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+icons[symbol]+'"/></svg>');const active=label==='Favorilerim'?favoritePage:label==='Hesabım'?(document.body.classList.contains('prg-myAccount')||canonicalPath(location.href)===path)&&!favoritePage:canonicalPath(location.href)===path;if(active&&!currentMobileItem){item.setAttribute('aria-current','page');currentMobileItem=true;}if(label==='Kategoriler'){item.setAttribute('aria-controls',menu.id);item.setAttribute('aria-haspopup','dialog');item.setAttribute('aria-expanded','false');item.addEventListener('click',e=>{e.preventDefault();openMenu(item);});document.body.classList.add('op-bottom-categories');}mobile.append(item);}
     }
     document.body.append(mobile);
+    // Mirror KMK's own cart count into its single mobile destination.
+    const mobileCart=mobile.querySelector('a[href*="/sepetim"]');
+    if(mobileCart){
+      const badge=document.createElement('span');badge.className='op-mobile-cart-count';badge.hidden=true;badge.setAttribute('aria-hidden','true');mobileCart.append(badge);
+      const status=document.createElement('span');status.className='op-sr';status.setAttribute('role','status');mobileCart.append(status);let lastCount;
+      const syncCount=()=>{const text=header.querySelector('#menu-cart-data .cartCount')?.textContent.trim()||'0';badge.textContent=text;badge.hidden=!/^\d+$/.test(text)||Number(text)===0;mobileCart.setAttribute('aria-label',Number(text)>0?'Sepetim, '+text+' ürün':'Sepetim');if(lastCount!==undefined&&lastCount!==text)status.textContent='Sepetinde '+text+' ürün var';lastCount=text;};
+      syncCount();new MutationObserver(syncCount).observe(header.querySelector('.right-header-tools')||header,{childList:true,subtree:true,characterData:true});
+    }
     // Clone each original link into the menu before the crowded legacy navigation is hidden.
     nativeNav.classList.add('op-native-navigation');
     document.querySelectorAll('.main-nav').forEach(e=>e.classList.add('op-native-tools'));
     // Search keeps KMK name=w, method, submit listener and autocomplete container.
     const input=search.querySelector('input[name=w]');
-    if(input){input.setAttribute('aria-label','Ürün, marka veya mağaza ara');input.setAttribute('placeholder','Ürün, marka veya mağaza ara');}
+    if(input){input.setAttribute('aria-label','Ürün, marka veya mağaza ara');input.setAttribute('placeholder','Ürün, marka ara');}
     search.querySelector('button')?.setAttribute('aria-label','Ara');
     document.querySelectorAll('#main .alert button.close').forEach(button=>{button.removeAttribute('aria-hidden');button.setAttribute('aria-label','Bildirimi kapat');});
     document.querySelectorAll('#main .form-item input,#main .form-item select,#main .form-item textarea').forEach(field=>{
@@ -131,11 +151,11 @@
       content.classList.add('op-home-content');
       const layout=document.createElement('div');layout.className='op-home-layout container';content.before(layout);
       const sidebar=document.createElement('aside');sidebar.className='op-shopping-sidebar';sidebar.setAttribute('aria-label','Alışveriş menüsü');
-      sidebar.innerHTML='<div class="op-sidebar-heading"><span>OLTA PAZARI</span><h2>Alışverişe başla</h2></div><nav class="op-sidebar-shortcuts" aria-label="Alışveriş kısayolları"></nav><h3>Kategoriler</h3><label class="op-sidebar-search">Kategori ara<input type="search" placeholder="Örn. misina, kamış, yem"></label><nav class="op-sidebar-tree" aria-label="Kategori ağacı"></nav>';
-      for(const [path,label] of [['/balikcilik','Tüm ürünler'],['/indirimli-urunler','Fırsat Avı'],['/bireysel-ilanlar','Bireysel ilanlar'],['/magazalar','Mağazalar'],['/markalar','Markalar']]){const source=findLink(path);if(source)sidebar.querySelector('.op-sidebar-shortcuts').append(link(source,label));}
+      sidebar.innerHTML='<div class="op-sidebar-heading"><h2>Kategoriler</h2></div><label class="op-sidebar-search">Kategori ara<input type="search" placeholder="Örn. misina, kamış, yem"></label><nav class="op-sidebar-tree" aria-label="Kategori ağacı"></nav>';
       const categoryGroups=groups.cloneNode(true);categoryGroups.removeAttribute('aria-label');
-      // Account links stay in the account menu; this sidebar is only the native taxonomy.
-      [...categoryGroups.children].filter(e=>e.tagName==='DETAILS'&&e.querySelector('summary')?.textContent==='Hesap ve müşteri hizmetleri').forEach(e=>e.remove());
+      // All services and discovery shortcuts remain in the menu; only taxonomy belongs here.
+      const taxonomyLabels=new Set([...nativeNav.querySelectorAll('.navbar-nav > li')].filter(li=>li.querySelector('.sub-list .box')).map(li=>li.querySelector(':scope > a')?.textContent.trim()));
+      [...categoryGroups.children].filter(e=>e.tagName!=='DETAILS'||!taxonomyLabels.has(e.querySelector(':scope > summary')?.textContent)).forEach(e=>e.remove());
       sidebar.querySelector('.op-sidebar-tree').append(categoryGroups);categoryGroups.querySelector('details')?.setAttribute('open','');
       sidebar.querySelector('input').addEventListener('input',e=>{
         const term=e.target.value.trim().toLocaleLowerCase('tr-TR');
@@ -147,7 +167,7 @@
       const disciplineLink=(name)=>[...(disciplines?.querySelectorAll('.story')||[])].find(e=>e.querySelector('strong')?.textContent.trim()===name)?.querySelector('a');
       const sourceHref=(source)=>source?.getAttribute('href');
       const slides=[
-        {image:'hero-coast-v1.jpg',alt:'Gün doğumunda Ege kıyısındaki kayalıklardan olta atan balıkçı',eyebrow:'KIYIDAN AV · SPIN & LRF',title:'İyi bir gün,\nkıyıda başlar.',description:'Denizin sesine, sabahın ilk atışına.\nBir sonraki avın için ihtiyacın olan her şey burada.',label:'Kıyı ekipmanlarını keşfet',href:sourceHref(disciplineLink('Spin'))||'#op-disciplines',secondary:'Tüm ürünler',secondaryHref:sourceHref(findLink('/balikcilik')),caption:'Günün ilk atışı'},
+        {image:'hero-coast-v1.jpg',alt:'Gün doğumunda Ege kıyısındaki kayalıklardan olta atan balıkçı',eyebrow:'KIYIDAN AV · SPIN & LRF',title:'İyi bir gün,\nkıyıda başlar.',description:'Denizin sesine, sabahın ilk atışına.\nBir sonraki avın için ihtiyacın olan her şey burada.',label:'Kıyı ekipmanlarını keşfet',href:sourceHref(disciplineLink('Spin'))||'#op-disciplines',secondary:'Av türlerini keşfet',secondaryHref:'#op-disciplines',caption:'Günün ilk atışı'},
         {image:'hero-lake-v1.jpg',alt:'Sisli orman gölünde ahşap iskeleden olta atan balıkçı',eyebrow:'TATLI SU · SAZAN AVI',title:'Biraz sessizlik.\nBiraz heyecan.',description:'Şehrin ritmini geride bırak.\nGöl kenarındaki yerin, ekipmanınla hazır.',label:'Tatlı su ekipmanları',href:sourceHref(disciplineLink('Sazan Avı'))||'#op-disciplines',secondary:'Av türlerini keşfet',secondaryHref:'#op-disciplines',caption:'Doğanın ritminde'},
         {image:'hero-boat-v1.jpg',alt:'Sabah ışığında Ege Denizindeki küçük tekneden olta atan balıkçı',eyebrow:'AÇIK DENİZ · TEKNE AVI',title:'Mavinin peşinden,\nbiraz daha uzağa.',description:'Yeni rotalar, yeni hikâyeler.\nTekne avına uygun ekipmanlarla denize açıl.',label:'Tekne avını keşfet',href:sourceHref(disciplineLink('Tekne Avı'))||'#op-disciplines',secondary:'Ekipman kategorileri',secondaryHref:'#op-categories',caption:'Ufkun ötesine'}
       ];
@@ -161,24 +181,73 @@
         [[slide.href,slide.label],[slide.secondaryHref,slide.secondary]].forEach(([href,label],j)=>{if(href){const a=document.createElement('a');a.href=presentationHref(href);a.textContent=label;a.className=j?'op-hero-secondary':'op-hero-primary';actions.append(a);}});
         copy.append(kicker,heading,description,actions);article.append(image,copy);track.append(article);
       });
-      const controls=document.createElement('div');controls.className='op-hero-controls';controls.innerHTML='<span class="op-hero-count" aria-hidden="true">01 / 03</span><div class="op-hero-dots" role="group" aria-label="Slayt seçimi"></div><span class="op-hero-caption"></span><button type="button" data-op-pause aria-label="Otomatik geçişi duraklat">Ⅱ</button><button type="button" data-op-prev aria-label="Önceki slayt">‹</button><button type="button" data-op-next aria-label="Sonraki slayt">›</button>';
-      const status=document.createElement('span');status.className='op-sr';status.setAttribute('role','status');hero.append(controls,status);
-      let index=0,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,timer;
-      const pauseButton=controls.querySelector('[data-op-pause]');
-      function schedule(){clearTimeout(timer);if(!paused&&!document.hidden&&!hero.matches(':hover')&&!hero.contains(document.activeElement))timer=setTimeout(()=>show(index+1),6500);}
-      function show(next,announce=false){index=(next+slides.length)%slides.length;track.querySelectorAll('article').forEach((slide,i)=>{slide.hidden=i!==index;});controls.querySelector('.op-hero-count').textContent=String(index+1).padStart(2,'0')+' / 03';controls.querySelector('.op-hero-caption').textContent=slides[index].caption;controls.querySelectorAll('[data-op-slide]').forEach((dot,i)=>dot.setAttribute('aria-current',String(i===index)));if(announce)status.textContent=(index+1)+' / 3: '+slides[index].title.replace(/\n/g,' ');schedule();}
-      slides.forEach((slide,i)=>{const dot=document.createElement('button');dot.type='button';dot.dataset.opSlide=i;dot.setAttribute('aria-label',(i+1)+'. slayt: '+slide.title.replace(/\n/g,' '));dot.addEventListener('click',()=>show(i,true));controls.querySelector('.op-hero-dots').append(dot);});
-      controls.querySelector('[data-op-next]').addEventListener('click',()=>show(index+1,true));controls.querySelector('[data-op-prev]').addEventListener('click',()=>show(index-1,true));
-      function updatePause(){pauseButton.setAttribute('aria-label',paused?'Otomatik geçişi başlat':'Otomatik geçişi duraklat');pauseButton.textContent=paused?'▶':'Ⅱ';pauseButton.setAttribute('aria-pressed',String(paused));schedule();}
-      pauseButton.addEventListener('click',()=>{paused=!paused;updatePause();});
-      hero.addEventListener('keydown',e=>{if(e.target.matches('input,select,textarea'))return;if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();show(index+(e.key==='ArrowRight'?1:-1),true);}});
-      let touchX;hero.addEventListener('touchstart',e=>{touchX=e.touches[0].clientX;},{passive:true});hero.addEventListener('touchend',e=>{if(touchX===undefined)return;const diff=e.changedTouches[0].clientX-touchX;if(Math.abs(diff)>60)show(index+(diff<0?1:-1),true);touchX=undefined;},{passive:true});
-      hero.addEventListener('mouseenter',()=>clearTimeout(timer));hero.addEventListener('mouseleave',schedule);hero.addEventListener('focusin',()=>clearTimeout(timer));hero.addEventListener('focusout',()=>setTimeout(schedule,0));document.addEventListener('visibilitychange',schedule);window.addEventListener('pagehide',()=>clearTimeout(timer),{once:true});
-      updatePause();show(0);
+      function setupGestureCarousel(hero, track, slides) {
+        const wrap = (n) => (n + slides.length) % slides.length;
+        const articles = track.querySelectorAll('article');
+        const dots = document.createElement('div');
+        dots.className = 'op-hero-dots';
+        dots.setAttribute('role', 'group');
+        dots.setAttribute('aria-label', 'Slayt konumu');
+        const marks = slides.map((slide, i) => {
+          const dot = document.createElement('span');
+          dot.className = 'op-hero-dot';
+          dot.setAttribute('aria-current', String(i === 0));
+          dot.setAttribute('aria-hidden', 'true');
+          dots.append(dot);
+          return dot;
+        });
+        const status = document.createElement('span');
+        status.className = 'op-sr';
+        status.setAttribute('role', 'status');
+        status.setAttribute('aria-live', 'polite');
+        hero.append(dots, status);
+
+        let index = 0, startX = 0, startY = 0, dragging = false, swiped = false;
+        function setIndex(next, announce) {
+          index = wrap(next);
+          articles.forEach((a, i) => { a.hidden = i !== index; });
+          marks.forEach((m, i) => m.setAttribute('aria-current', String(i === index)));
+          if (announce) status.textContent = (index + 1) + ' / ' + slides.length + ': ' + String(slides[index].title || '').replace(/\n/g, ' ');
+        }
+
+        hero.addEventListener('dragstart', (e) => { if (e.target.closest('img')) e.preventDefault(); });
+        hero.addEventListener('pointerdown', (e) => {
+          if (!e.isPrimary || e.button !== 0) return;
+          dragging = true; swiped = false; startX = e.clientX; startY = e.clientY;
+        });
+        hero.addEventListener('pointermove', (e) => {
+          if (!dragging || !e.isPrimary) return;
+          if(e.pointerType==='mouse'&&!e.buttons){dragging=false;hero.classList.remove('op-dragging');return;}
+          const dx = e.clientX - startX, dy = e.clientY - startY;
+          if (Math.abs(dx) <= Math.abs(dy)) return;
+          const threshold = Math.max(40, hero.clientWidth * 0.1);
+          if (Math.abs(dx) < threshold) return;
+          dragging = false; swiped = true;hero.classList.add('op-dragging');
+          try { hero.setPointerCapture(e.pointerId); } catch (_) {}
+          setIndex(index + (dx < 0 ? 1 : -1), true);
+        });
+        const endDrag = () => { dragging = false;hero.classList.remove('op-dragging'); };
+        hero.addEventListener('pointercancel', endDrag);
+        hero.addEventListener('pointerup', endDrag);
+        hero.addEventListener('click', (e) => {
+          if (swiped) { swiped = false; e.preventDefault(); e.stopPropagation(); }
+        }, true);
+        hero.addEventListener('keydown', (e) => {
+          if (e.target.matches('input,select,textarea,a')) return;
+          if (e.key === 'ArrowRight') { e.preventDefault(); setIndex(index + 1, true); }
+          else if (e.key === 'ArrowLeft') { e.preventDefault(); setIndex(index - 1, true); }
+        });
+        setIndex(0, false);
+      }
+      setupGestureCarousel(hero,track,slides);
       const services=document.createElement('nav');services.className='op-service-strip';services.setAttribute('aria-label','Alışveriş bilgileri');
-      for(const [path,title,description] of [['/magazalar','Mağazaları tanı','Satıcıları ve ürünlerini incele'],['/iptal-ve-iade-politikasi','Kargo ve iade','Koşulları önceden öğren'],['/teklif','Ürün talebi','Aradığın ürünü bize bildir'],['/destek-merkezi','Yardım merkezi','Sorularına yanıt bul']]){const source=findLink(path);if(source){const a=link(source);const titleNode=document.createElement('strong'),text=document.createElement('span');titleNode.textContent=title;text.textContent=description;a.replaceChildren(titleNode,text);services.append(a);}}
+      const serviceIcons={store:'M3 10h18L19 3H5L3 10Zm2 0v11h14V10M9 21v-7h6v7M3 10a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0',truck:'M1 5h13v12H1zM14 9h5l4 5v3h-9M8 18a2 2 0 1 1-4 0 2 2 0 0 1 4 0Zm12 0a2 2 0 1 1-4 0 2 2 0 0 1 4 0',box:'m12 2 10 5v10l-10 5-10-5V7l10-5Zm0 10v10M2 7l10 5 10-5M7 4.5l10 5',help:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-12-3a3 3 0 1 1 5 2c-2 1-2 1-2 3m0 3h.01'};
+      for(const [path,title,description,symbol] of [['/hakkimizda','Bizi tanı','Olta Pazarı hakkında','store'],['/iptal-ve-iade-politikasi','Kargo / İade','Koşulları önceden öğren','truck'],['/teklif','Ürün talebi','Aradığın ürünü bize bildir','box'],['/destek-merkezi','Yardım','Sorularına yanıt bul','help']]){
+        const source=findLink(path);if(!source)continue;const a=link(source),copy=document.createElement('span'),titleNode=document.createElement('strong'),text=document.createElement('span');copy.className='op-service-copy';text.className='op-service-description';titleNode.textContent=title;text.textContent=description;copy.append(titleNode,text);
+        const svg=document.createElementNS('http://www.w3.org/2000/svg','svg'),shape=document.createElementNS('http://www.w3.org/2000/svg','path');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1.6');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');svg.setAttribute('aria-hidden','true');svg.classList.add('op-service-icon');shape.setAttribute('d',serviceIcons[symbol]);svg.append(shape);a.replaceChildren(svg,copy);a.setAttribute('aria-label',title+'. '+description);services.append(a);
+      }
       function sectionHeading(section,eyebrow,title,path,label){
-        if(!section)return;let box=section.querySelector(':scope > .title-box')||section.querySelector(':scope > .op-section-heading');
+        if(!section)return;let box=section.querySelector(':scope > .title-box')||(section.matches('.prg-home-ABI4')?section.querySelector('.carousel-box > .title-box'):null)||section.querySelector(':scope > .op-section-heading');
         if(!box){box=document.createElement('div');box.className='op-section-heading';section.prepend(box);}
         let h=box.querySelector('h2');if(!h){h=document.createElement('h2');box.append(h);}h.textContent=title;
         const kicker=document.createElement('span');kicker.className='op-kicker';kicker.textContent=eyebrow;h.before(kicker);

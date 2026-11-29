@@ -20,6 +20,11 @@ class HelperTests(unittest.TestCase):
         body,names=h.payload('Review timer',['kmk/theme/oltapazari.js:1:3'])
         self.assertEqual(body['thinking'],{'type':'disabled'});self.assertEqual(body['max_tokens'],1800)
         self.assertFalse(body['stream']);self.assertNotIn('tools',body);self.assertEqual(len(names),1)
+    def test_draft_mode_requests_code_without_tools_or_scope_expansion(self):
+        body,names=h.payload('Write a mobile CSS patch',['kmk/theme/oltapazari.css:14:19'],mode='draft')
+        self.assertEqual(body['messages'][0]['content'],h.DRAFT_SYSTEM)
+        self.assertNotIn('tools',body);self.assertEqual(body['max_tokens'],1800)
+        with self.assertRaises(ValueError):h.payload('Write',['kmk/theme/oltapazari.css:14:19'],mode='execute')
     def test_dry_run_never_opens_network(self):
         body,names=h.payload('Review',['kmk/theme/oltapazari.js:1:3'])
         with patch.object(h,'build_opener') as opener,patch('builtins.print'):
