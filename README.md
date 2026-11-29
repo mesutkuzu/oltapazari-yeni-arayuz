@@ -1,4 +1,22 @@
-# Olta Pazarı — alışveriş arayüzü
+# Olta Pazarı — KMK prototipi ve tasarım referansı
+
+## 29 Kasım 2026: gerçek KMK üzerinde yerel prototip
+
+Yeni çalışma `codex/kmk-prototype` dalındadır. KMK paneli salt okunur incelendi; canlı site ve ana dalın Pages yayını değiştirilmedi. İlk demonun sadeliği esas alınarak, gerçek KMK HTML'i üzerinde ortak bir CSS/JS sunum katmanı geliştiriliyor. Güncel kapsam müşteri tarafıdır; mağaza/satıcı yönetimi sonraya bırakıldı.
+
+[Bilgi tabanı ve çalışma rehberi](docs/kmk/README.md), panel alanlarını, gerçek şablon değişkenlerini, kaynakları, aktarım planını ve açık doğrulama maddelerini içerir. Kökteki önceki bağımsız demo, tasarım referansı olarak korunuyor; KMK'nin alışveriş motorunun yerine yüklenmez.
+
+```sh
+python3 -m pip install -r requirements-kmk.txt
+python3 scripts/kmk_capture.py
+python3 scripts/kmk_serve.py --port 4173
+```
+
+[Yerel tasarım laboratuvarı](http://127.0.0.1:4173/) üç görünümü karşılaştırır: yeni tema, mevcut KMK HTML yapısı ve önceki bağımsız demo. 310 kamusal sayfa ve 921 varlık yakalandı. Ayrıca girişli alıcı hesabından kişisel değerleri temizlenmiş yedi şablon bu bilgisayarda `.local/` altında tutuluyor; Git'e veya pakete girmiyor.
+
+Tema kaynakları `kmk/theme/` içindedir. `python3 scripts/kmk_package.py --theme-id progressive` aynı CSS/JS'den panel için aday dosya paketi üretir. Paket oluşturmak yayın yapmaz; tam canlı uyumluluk henüz doğrulanmadı. [Kabul dosyası](docs/kmk/ACCEPTANCE.md) kalan işleri gösterir.
+
+## Önceki bağımsız demo — 6–8 Kasım tarihli kapsam
 
 Olta Pazarı’nın orijinal logosunu ve mavi renklerini koruyan, alıcıya odaklı mobil ve masaüstü arayüz. Yayın: [GitHub Pages](https://mesutkuzu.github.io/oltapazari-yeni-arayuz/).
 

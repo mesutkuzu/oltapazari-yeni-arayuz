@@ -2,3 +2,6 @@
 .env
 .env.*
 node_modules/
+.local/
+kmk/release/
+__pycache__/

@@ -1,5 +1,7 @@
 # Olta Pazarı — KMK tema entegrasyonu devir notu
 
+**29 Kasım 2026 güncellemesi:** Aşağıdaki metin önceki bağımsız demonun tarihsel devir notudur. Panel erişimiyle doğrulanan güncel yaklaşım [KMK çalışma rehberinde](docs/kmk/README.md) ve [uygulama dosyasında](docs/kmk/DEPLOYMENT.md) açıklanır: mevcut KMK motoru korunur; `kmk/theme/` sunum katmanı kullanılır. Eski demo yönlendiricisi ve sahte oturum canlıya aktarılmaz.
+
 7 Kasım 2026
 
 Bu klasör **bağımsız, çalışan bir arayüz önizlemesidir**. KMK tema paketi veya yönetim paneline kurulmuş bir sürüm değildir. Tasarım ve etkileşimler taşınabilir; dosyaların mevcut sitenin üzerine yüklenmesi canlı alışveriş entegrasyonu sağlamaz.
