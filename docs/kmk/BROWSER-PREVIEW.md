@@ -61,3 +61,8 @@ Sunucudaki önizlemenin neden `progressive` dosyalarını seçtiği hâlâ açı
 Bu eklenti bir dağıtım mekanizması değildir. Aynı tema kaynaklarını gerçek KMK DOM ve özgün betikleriyle incelemeye yarar. Sunucuda tema dosyalarının hangi izole yükleme noktasından bağlanacağı hâlâ açık olduğundan **“tek adımla, sürprizsiz geçiş hazır” denmez**. Önce doğru yükleme kapsamı, dosya/yol/font/görsel eşitliği, gerçek alıcı akışları, mobil widgetlar ve tam geri alma kanıtı tamamlanmalıdır. İstemci eklentisi ile sunucudan dosya yükleme farklı başlangıç zamanlarında çalışabilir; bu fark ayrıca sınanmalıdır.
 
 Aktarım paketi ek koruması: `--editor-files` artık reddedilir. Bu seçenek sunum CSS/JS’sini özgün `style.css`/`main.js` yerine koyabildiğinden, özgün çalışma zamanı korunan eklenti testiyle eşdeğer değildi. Paket yalnız ayrı `oltapazari-v2.css/js` dosyalarını üretir ve KMK temel CSS/JS’nin korunmasını şart koşar. Üçüncü pasif temanın geçmiş aktarımı otomatik etkinleştirme için hazır sayılmaz; panelde düzeltme yapılmadı.
+
+
+## Sonraki yerel UX revizyonu
+
+Araştırma ve mobil/masaüstü düzeltmelerinden sonra kaynaklardan `d577c7368e58` eklenti paketi üretildi. Bu üretim Chrome'daki kurulu `a3c3c62764c3` sürümünü otomatik yenilemez. Yeni kaynaklar yerel CUA ve DOM/izolasyon kontrolleriyle incelendi; bu revizyon için gerçek KMK motorunda yeni tam kabul yapılmadı. Güncel rapor [UI-AUDIT.md](UI-AUDIT.md). Mevcut izin kapsamını büyüten manifest değişikliği yok; KMK sunucusu/paneli bu turda değiştirilmedi.

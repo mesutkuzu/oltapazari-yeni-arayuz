@@ -172,3 +172,17 @@ DOM bağlam izolasyonu, aynı ortak tema, gömülü üç fotoğraf, normal sayfa
 Aktarım paketi ek koruması: `--editor-files` artık reddedilir. Bu seçenek sunum CSS/JS’sini özgün `style.css`/`main.js` yerine koyabildiğinden, özgün çalışma zamanı korunan eklenti testiyle eşdeğer değildi. Paket yalnız ayrı `oltapazari-v2.css/js` dosyalarını üretir ve KMK temel CSS/JS’nin korunmasını şart koşar. Üçüncü pasif temanın geçmiş aktarımı otomatik etkinleştirme için hazır sayılmaz; panelde düzeltme yapılmadı.
 
 Son kaynak doğrulaması: `node checks/kmk-theme.cjs` 316/316, `node checks/kmk-home.cjs`, `node checks/kmk-browser-preview.cjs` ve sekiz düzenli `node checks/kmk-account.cjs` geçti. Ayrı dosya paketinin SHA-256 değerleri doğrulandı; `--editor-files` reddi ayrıca sınandı. Bu sonuçlar açık gerçek cihaz/işlem/yükleme maddelerini kapatmaz.
+
+
+## Araştırma sonrası UI/UX turu — son yerel kayıt
+
+**Kapsam repo/yerel; bu tur panel/prod yazması yok. Üretim durumu NO-GO.** Değişiklik ve görsel kanıtlar [UI-AUDIT.md](UI-AUDIT.md), birincil kaynaklar [UX-RESEARCH.md](UX-RESEARCH.md), gelecekteki kademeli yayın [ROLLOUT-PLAN.md](ROLLOUT-PLAN.md) içindedir.
+
+- `pnpm test` geçti: 316/316 kaynak sözleşmesi, ana sayfa/jest ve yönetilen hero, sayaç, yerel giriş/sıralama sunumu, yerel varyant/sepet/toplam/ödeme engeli, sekiz temizlenmiş müşteri düzeni ve yeni kullanılabilirlik kontrolleri. Yeni kapsam testinde `none`, geçersiz/boş/eşleşmeyen sınıflar DOM'u değiştirmiyor; izin verilen sayfa etkinleşiyor. Kaynak arama alanı, tam kart hedefi, ana sayfa hedefi, skip link, bülten etiketi, filtre Escape/odak ve hesap hash sekmeleri geçti.
+- `python3 checks/kmk_server.py`: **14/14**. Uzak lazy fotoğrafların tam manifest eşlemesi, eski toplamın yerel sonuçla çelişmemesi, ad/fiyat sırası ve tüm yerel sonuçların erişilebilirliği dahil. Yazma/harici kod/özel dosya sınırları korunuyor.
+- `node checks/kmk-browser-preview.cjs`: yeni ortak kaynaklarla bağlam izolasyonu, normal üst sayfa değişmezliği, gömülü fotoğraflar ve yinelenmeyen etkinleştirme geçti. Bu JSDOM/bundle kontrolü, yeni revizyonun gerçek Chrome KMK motoru kabulü değildir.
+- Son CUA tekrarında **20 rota × dört ekran = 80/80**, ortak CSS URL içerik hash'i `855fe1172fb2`; yatay sayfa taşması 0 px. Ölçüm bütün alanların görsel kusursuzluk onayı değildir. Görülen widgetlar, ek 844×390 kısa ekran, galeri, dolu/boş sepet ve klavye odağı ayrı denetim raporunda.
+- Yerel pointer hero 1 → 2 → 3, ürün küçük görsel 0 → 1, 1000 px büyütme aç/kapat, T01 varyant ve yerel sepete ekleme görüldü. Sepet 2 → 3 → 2 / 360 → 540 → 360 TL; kaldırma ve açık ödeme engeli geçti. Son örnek ürün kaldırıldı; gerçek KMK sepetine dokunulmadı.
+- Aday `c0a421ce7b38`, tarayıcı paketi `d577c7368e58`. Kaynak CSS/JS hash/byte eşitliği ve kapalı `data-op-page-classes="none"` doğrulandı. Önizleme, özel veri, vendor temel dosyaları paket dışında. Paketler yalnız yerelde üretildi; Chrome'da kurulu önceki sürüm otomatik yenilenmedi.
+
+Açık kapılar: güvenli sunucu bağlama/ortak ayar izolasyonu, son sürümün gerçek KMK yükleme sırası ve tüm işlem/hata durumları, fiziksel iOS/Android ve yayın onayı. Kaynak sıralama yönü için `.val()`/boş öznitelik bulgusu ayrıca gerçek motor testine alınmalı. Bu eksikler nedeniyle kusursuz/tek adım geçiş iddiası yok; mevcut pasif tema etkinleştirilmez.

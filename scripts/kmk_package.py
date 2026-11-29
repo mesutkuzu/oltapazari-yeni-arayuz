@@ -32,11 +32,12 @@ def main():
     js_file='js/oltapazari-v2.js'
     snippet=f'''<!-- Candidate {version}: do not use the shared Header Customize field. Verify theme-only isolation first. -->
 <link rel="stylesheet" href="/theme/{args.theme_id}/{css_file}?v={version}">
-<script src="/theme/{args.theme_id}/{js_file}?v={version}" defer></script>
+<script src="/theme/{args.theme_id}/{js_file}?v={version}" data-op-page-classes="none" defer></script>
 '''
     (release/'header-append.html').write_text(snippet)
     manifest={'version':version,'targetTheme':args.theme_id,'status':'candidate; isolated preview binding unresolved; do not apply header snippet','mode':'separate-files','requires':'Original KMK CSS and runtime must remain loaded; these files only add the presentation layer','fonts':'DM Sans and OFL license embedded in shared CSS',
         'files':[{'source':'theme-files/'+name,'target':'/theme/'+args.theme_id+'/'+name,'sha256':value} for name,value in hashes.items()],
+        'rolloutScope':'Candidate JS defaults to none in the snippet. Enable only observed prg-* page classes after binding and native-runtime validation. This is not server-side canary isolation.',
         'activation':'BLOCKED: Header Customize affected the normal storefront in this installation. Do not append this snippet there. A theme-only binding must be independently verified first.',
         'rollback':'Restore the exact pre-change header if any include was added. Restore backed-up files only inside the new theme if required. Do not toggle the active theme.',
         'excluded':['offline runtime','captured HTML','personal fixtures','mock commerce','independent demo','KMK vendor libraries']}

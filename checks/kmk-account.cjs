@@ -23,6 +23,10 @@ const controls=d=>[...d.querySelectorAll('#main input,#main select,#main textare
     assert(![...d.querySelectorAll('.op-v2-menu a')].some(a=>new URL(a.href).pathname.includes('/magaza/magazam')),'Buyer must not receive store-role shortcuts');
     assert(d.querySelector('h1'),route+': account page heading missing');
     if(route.endsWith('buyer-settings')){
+      for(const anchor of d.querySelectorAll('#sidebar a[href^="#"]')){
+        const href=anchor.getAttribute('href');if(href==='#')continue;
+        assert([...d.querySelectorAll('.op-account-tabs a')].some(a=>a.getAttribute('href')===href),'Mobile settings must retain native section jumps: '+href);
+      }
       assert.equal(d.querySelector('#usersFull').getAttribute('aria-label'),'Ad Soyad:');
       assert.equal(d.querySelector('#usersMobile').getAttribute('aria-label'),'Telefon:');
       assert.equal(d.querySelector('.alert button.close').getAttribute('aria-label'),'Bildirimi kapat');

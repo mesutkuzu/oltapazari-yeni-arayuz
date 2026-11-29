@@ -88,7 +88,28 @@ class PreviewTests(unittest.TestCase):
             self.assertEqual(status,200);soup=BeautifulSoup(data,'html.parser')
             self.assertIn(expected,soup.select_one('#main').get_text())
             self.assertNotIn('Site harici aramalar',soup.get_text())
+            self.assertFalse(soup.select('#main .pagination-text'), 'Captured live totals must not contradict generated local results')
             if query=='krill':self.assertTrue(soup.select('#main .products>.product'))
+    def test_remote_lazy_images_keep_the_exact_captured_asset(self):
+        original=BeautifulSoup((module.CACHE/module.MANIFEST['pages']['/olta-makineleri']['file']).read_text(),'html.parser')
+        sources=[i['data-src'] for i in original.select('img[data-src]') if i['data-src'].startswith('https://oltapazari.bahtiyar.me/') and i['data-src'] in module.MANIFEST['assets']]
+        self.assertTrue(sources,'Expected source remote lazy photos')
+        status,_,data=self.request('/olta-makineleri');self.assertEqual(status,200)
+        soup=BeautifulSoup(data,'html.parser')
+        targets=[i['data-src'] for i in soup.select('img[data-src]')]
+        for source in sources:
+            expected='/__remote/'+Path(module.MANIFEST['assets'][source]).name
+            self.assertIn(expected,targets)
+            status,headers,image=self.request(expected);self.assertEqual(status,200)
+            self.assertTrue(headers['Content-Type'].startswith('image/'));self.assertGreater(len(image),1000)
+    def test_local_sort_order_matches_catalog_values(self):
+        import kmk_catalog
+        for order,field,reverse in [('price-asc','price',False),('price-desc','price',True),('name','title',False),('name-desc','title',True)]:
+            with self.subTest(order=order):
+                rows=kmk_catalog.select({'preview_sort':[order]})
+                values=[kmk_catalog.normalize(p[field]) if field=='title' else p[field] for p in rows]
+                self.assertEqual(values,sorted(values,reverse=reverse))
+                self.assertGreater(len(rows),48,'All local results remain reachable')
     def test_customer_aliases_use_sanitized_account_templates(self):
         for route in ['/hesabim?bilgilerim','/__kmk/new/hesabim?bilgilerim']:
             status,_,data=self.request(route);self.assertEqual(status,200)

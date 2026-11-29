@@ -56,7 +56,7 @@ def select(params,route='/balikcilik'):
     if high:rows=[p for p in rows if p['price']<=float(high.replace(',','.'))]
     order=params.get('preview_sort',[''])[0]
     if order in ['price-asc','price-desc']:rows.sort(key=lambda p:p['price'],reverse=order=='price-desc')
-    elif order=='name':rows.sort(key=lambda p:normalize(p['title']))
+    elif order in ['name','name-desc']:rows.sort(key=lambda p:normalize(p['title']),reverse=order=='name-desc')
     return rows
 
 if __name__=='__main__':print(json.dumps({'localPreviewProducts':len(build()),'upstreamRequests':0}))

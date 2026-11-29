@@ -137,3 +137,14 @@ Sonuç:
 Kullanıcı yerel eklenti kurulumunu açıkça onayladı. Açık Chrome profiline yüklendi, gerçek yeni tema önizlemesinde görünüm çalışıyor. Normal site güncel eklenti açıkken önbelleksiz yenilendi ve özgün görünüm korundu. Gerçek KMK `misina` arama sonucu ve ürün geçişi görüldü; mobil eksik alt bağlantı düzeltildi. Mouse sürükleme tekrarında CUA zaman aşımı nedeniyle son jest kabulü açık; tüm widget/hesap/sepet/ödeme testleri tamamlandı denmez. Ayrıntı ve güncelleme/kapatma adımları BROWSER-PREVIEW.md içinde.
 
 Bu oturumun kullanıcı AGENTS talimatı panel yazmalarını yasaklar. Bu devam turunda sunucuya dosya/ayar yazılmadı. Eklenti ayrı motor veya test veritabanı değildir; gerçek işlemlere basma. Kullanıcı özellikle sürprizsiz hızlı geçiş istedi: sunucudan tema yükleme izolasyonu henüz kanıtlanmadığı açıkça söylendi. Bu çözülmeden anında yayına geçiş sözü verme.
+
+
+## Son devam: profesyonel UX ve yalnız yerel iyileştirme
+
+Kullanıcı uyurken soru sormadan repo/yerelde tüm müşteri UI/UX alanlarını geliştirme ve güvenli aşamalı prod planı istedi; prod/panel değişikliğini yasakladı. Bu turda KMK yazması yapılmadı. Dal `codex/kmk-prototype`; main/GitHub Pages değiştirilmez. Ayrıntılı yapılanlar [UI-AUDIT.md](UI-AUDIT.md), kaynaklar [UX-RESEARCH.md](UX-RESEARCH.md), gelecekteki geçiş kapıları [ROLLOUT-PLAN.md](ROLLOUT-PLAN.md).
+
+Yeni yerel paket `c0a421ce7b38`, tarayıcı paketi `d577c7368e58`. Bunlar üretilmiş dosyalardır; Chrome'da kurulu eski `a3c3c62764c3` otomatik yenilenmedi ve yeni kaynaklar gerçek KMK motoruyla tekrar kabul edilmedi. Gerçek motorla önceki arama/ürün kanıtını yeni CSS/JS'nin tam kabulü diye aktarma. Yerel sunucu `http://127.0.0.1:4173/` açık bırakılır.
+
+Yeni paket `data-op-page-classes="none"` ile kapalı başlar. Sınıf listesi yalnız gözlenmiş `prg-*` body sınıflarını seçer; müşteri/oturum yüzdesi canary sistemi değildir. `prg-category` blogu da kapsadığından toplu açılmaz. Bu özellik güvenli sunucu yükleme noktasını kanıtlamaz; ortak header/eklentiler alanında yeniden deneme yapma.
+
+Yerel önizleme sunucusunda `data-src` uzak görsel eşlemesi, eski sonuç toplamı, 48 ürün kesilmesi ve eksik sıralama DOM üretimi düzeltildi. Önizleme/simülasyon üretim paketi değildir. Kaynak sıralama yönünün `.val()` / `[value=""]` farkından kaybolabilmesi yalnız izole kod bulgusudur; native motor tasarım içinde yamalanmadı. Gerçek KMK artan/azalan testi açık kalır.

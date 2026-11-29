@@ -60,3 +60,8 @@ Kullanıcı onaylı Chrome eklentisi aynı sunum kaynaklarını gerçek sayfaya 
 | Kullanıcının son yayın onayı | Yok; panel değişikliği yapılmaz |
 
 Güncel ayrı dosya paketi `5955bfd82e54`; hash’ler ve temel dosyalara yazmadığı yerelde denetlendi. Paket hazırlanması yükleme veya etkinleştirme değildir.
+
+
+## Güncel araştırma sonrası aday ve aşamalı yayın
+
+Son yerel aday `c0a421ce7b38`, yalnız ayrı sunum dosyalarıdır. Script bağlantısı `data-op-page-classes="none"` ile kapalı üretilir; özgün temel KMK CSS/JS'si korunmalıdır. Bu dosyanın tarihsel paket numaraları son kabul değildir. Tek tek gözlenmiş sayfa sınıflarıyla açma, işlem ekranlarını sona bırakma, durdurma/geri dönüş ve devam eden müşteri oturumlarını koruma adımları [ROLLOUT-PLAN.md](ROLLOUT-PLAN.md) içinde somutlaştırıldı. Kullanıcı şu anda yalnız repo/yerel çalışmaya izin veriyor; planı uygulama veya panel değişikliği yapılmaz.

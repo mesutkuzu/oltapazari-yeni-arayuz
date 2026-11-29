@@ -59,7 +59,7 @@
       row.querySelector('.number-down')?.classList.remove('disabled');body.append(row);
     }
     main.querySelectorAll('.table-box').forEach((box,i)=>{if(i>0)box.remove();});
-    const store=main.querySelector('.table-box>.title-box');if(store){store.replaceChildren();store.textContent='Seçtiğin ürünler';}
+    const store=main.querySelector('#shopping-cart .title.bg');if(store){store.replaceChildren();store.textContent='Seçtiğin ürünler';}
     const total=items.reduce((sum,x)=>sum+x.qty*x.product.price,0);
     const summary=main.querySelector('#shopping-payment table tbody');if(summary){summary.replaceChildren();for(const [name,value] of [['Ürünler',money(total)],['Kargo','Teslimatta hesaplanır'],['Toplam',money(total)]]){const tr=document.createElement('tr');for(const valuePart of [name,value]){const td=document.createElement('td');td.textContent=valuePart;tr.append(td);}summary.append(tr);}const tr=document.createElement('tr'),td=document.createElement('td'),button=document.createElement('button');td.colSpan=2;button.type='button';button.id='cartComplete';button.className='btn checkout btn-success';button.textContent='Satın Al';td.append(button);tr.append(td);summary.append(tr);}
     const hint=document.createElement('p');hint.className='preview-cart-note';hint.textContent='Yerel deneme sepeti · Fiyat ve kargo son doğrulaması KMK’de yapılır. Sipariş oluşturulmaz.';main.querySelector('#shopping-cart')?.prepend(hint);

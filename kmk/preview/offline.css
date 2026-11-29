@@ -52,3 +52,5 @@ body[data-preview-mode=current] .caroufredsel_wrapper{height:auto!important;widt
 .op-preview-cart-total{text-align:right;font-size:20px;font-weight:750;color:#12384e;margin:6px 0 18px}
 .op-preview-cart .btn-success{min-height:48px;padding:10px 22px;border:0;border-radius:7px;background:#075e87;color:#fff;font-weight:700;cursor:pointer}
 @media(max-width:600px){.op-preview-cart-row{grid-template-columns:58px minmax(0,1fr);gap:10px}.op-preview-cart-row img{width:58px;height:58px}.op-preview-cart-qty{grid-column:2}.op-preview-cart-row>strong{grid-column:2}.op-preview-cart-row .product-remove{grid-column:2;justify-self:start;padding-left:0}}
+
+#shopping-login .preview-cart-note{font-size:13px;line-height:1.5;padding:10px 12px;margin-bottom:16px}

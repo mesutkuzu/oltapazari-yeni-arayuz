@@ -5,7 +5,7 @@
   "scripts": {
     "preview": "python3 scripts/kmk_serve.py",
     "capture": "python3 scripts/kmk_capture.py",
-    "test": "node checks/kmk-theme.cjs && node checks/kmk-home.cjs && node checks/kmk-hero-managed.cjs && node checks/kmk-countdown.cjs && node checks/kmk-presentation.cjs && node checks/kmk-simulation.cjs && node checks/kmk-account.cjs",
+    "test": "node checks/kmk-theme.cjs && node checks/kmk-home.cjs && node checks/kmk-hero-managed.cjs && node checks/kmk-countdown.cjs && node checks/kmk-presentation.cjs && node checks/kmk-simulation.cjs && node checks/kmk-account.cjs && node checks/kmk-usability.cjs",
     "test:theme": "node checks/kmk-theme.cjs",
     "test:home": "node checks/kmk-home.cjs",
     "test:hero": "node checks/kmk-hero-managed.cjs",
@@ -18,7 +18,8 @@
     "helper:status": "python3 scripts/deepseek_helper.py status",
     "package:kmk": "python3 scripts/kmk_package.py",
     "preview:browser:build": "python3 scripts/kmk_browser_preview.py",
-    "test:browser": "python3 scripts/kmk_browser_preview.py && node checks/kmk-browser-preview.cjs"
+    "test:browser": "python3 scripts/kmk_browser_preview.py && node checks/kmk-browser-preview.cjs",
+    "test:usability": "node checks/kmk-usability.cjs"
   },
   "devDependencies": {
     "jsdom": "^27.4.0"

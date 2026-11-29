@@ -1,6 +1,7 @@
 """Offline KMK visual preview. No upstream proxy and no write endpoints."""
 import argparse
 import html
+import hashlib
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 import json
 import mimetypes
@@ -45,7 +46,7 @@ def render(path, mode, prefix=None):
         products=soup.select_one('#main .content .products')
         if products:
             products.clear()
-            for product in rows[:48]:
+            for product in rows:
                 card=BeautifulSoup(product['html'],'html.parser').select_one('.product')
                 if card:products.append(card)
             if not rows:
@@ -53,7 +54,7 @@ def render(path, mode, prefix=None):
             heading=soup.select_one('h1') or soup.new_tag('h1',attrs={'class':'op-catalog-heading'});query=params.get('w',params.get('s',['']))[0];heading.string=('“'+query+'” için ürünler') if query else page.get('title','Ürünler');
             if not heading.parent:products.insert_before(heading)
             count=soup.new_tag('p',attrs={'class':'op-catalog-count'});count.string=f'{len(rows)} ürün · Önizleme kataloğu';products.insert_before(count)
-            for element in soup.select('#main .pagination'):element.decompose()
+            for element in soup.select('#main .pagination, #main .pagination-box'):element.decompose()
     if page.get('fixture'):
         shell = BeautifulSoup((CACHE / MANIFEST['pages']['/']['file']).read_text(), 'html.parser')
         source_main = soup.select_one('#main')
@@ -83,7 +84,7 @@ def render(path, mode, prefix=None):
                 e[attr] = '#'; continue
             target = urlsplit(urljoin('https://www.oltapazari.com.tr' + page.get('sourcePath', path), value))
             if target.hostname not in ['oltapazari.com.tr', 'www.oltapazari.com.tr']:
-                if e.name == 'img' and attr == 'src' and target.geturl() in MANIFEST['assets']:
+                if e.name == 'img' and attr in ('src','data-src','data-original') and target.geturl() in MANIFEST['assets']:
                     e[attr] = '/__remote/' + Path(MANIFEST['assets'][target.geturl()]).name
                     continue
                 if attr != 'href': e.attrs.pop(attr, None)
@@ -100,7 +101,8 @@ def render(path, mode, prefix=None):
     meta = soup.new_tag('meta', attrs={'name': 'robots', 'content': 'noindex,nofollow'})
     soup.head.append(meta)
     for src in ['/kmk/preview/offline.css'] + (['/kmk/theme/oltapazari.css'] if mode == 'new' else []):
-        soup.head.append(soup.new_tag('link', rel='stylesheet', href=src))
+        version='?v='+hashlib.sha256((ROOT/src.lstrip('/')).read_bytes()).hexdigest()[:12]
+        soup.head.append(soup.new_tag('link', rel='stylesheet', href=src+version))
     # The same theme JS and CSS are loaded by the panel installation snippet.
     if mode == 'new':
         for library in ['jquery-3.6.2.min.js','bootstrap-3.4.1.min.js','slick_image_gallery/js/slick.js']:

@@ -8,5 +8,14 @@ const assert=require('node:assert/strict');const fs=require('node:fs');const pat
  assert(!d.querySelector('#login-holder').hidden);assert([...row.querySelectorAll('.box.register')].every(x=>x.hidden));
  d.querySelector('#new-costumers').click();assert(d.querySelector('#login-holder').hidden);assert([...row.querySelectorAll('.box.register')].every(x=>!x.hidden));
  d.querySelector('#login-account').click();assert(!d.querySelector('#login-holder').hidden);assert.deepEqual(fields(),before,'Presentation toggles must preserve native form contracts');
- w.close();process.stdout.write('PASS local native login presentation: visible initial form, registration/login switching and unchanged fields/actions.\n');
+ w.close();
+ const category=await fetch('http://127.0.0.1:4173/olta-makineleri').then(r=>r.text());
+ const view=new JSDOM(category.replace(/<(script|style|svg)\b[^>]*>[\s\S]*?<\/\1>/gi,''),{url:'http://127.0.0.1:4173/olta-makineleri',runScripts:'outside-only'}),cw=view.window,cd=cw.document;
+ const anchors=[...cd.querySelectorAll('#catalog .sort-by a')],contracts=anchors.map(a=>[a.getAttribute('href'),a.dataset.mode,a.dataset.value,a.textContent]);
+ cw.eval(fs.readFileSync(path.join(__dirname,'../kmk/preview/presentation.js'),'utf8'));cd.dispatchEvent(new cw.Event('DOMContentLoaded'));
+ const select=cd.querySelector('#sort-by-select');assert(select);assert.equal(select.options.length,anchors.length*2+1);assert.equal(select.options[1].dataset.sort,'asc');assert.equal(cd.getElementById(select.options[1].value).dataset.value,'price');
+ assert.deepEqual(anchors.map(a=>[a.getAttribute('href'),a.dataset.mode,a.dataset.value,a.textContent]),contracts,'Local sort presentation preserves source links/data/labels');
+ const queryBefore=cd.querySelector('#queryData').outerHTML;select.value=select.options[2].value;select.dispatchEvent(new cw.Event('change',{bubbles:true}));assert.equal(cd.querySelector('#queryData').outerHTML,queryBefore,'Presentation generator cannot mutate native query form or submit');
+ cd.dispatchEvent(new cw.Event('DOMContentLoaded'));assert.equal(cd.querySelectorAll('#sort-by-select').length,1);cw.close();
+ process.stdout.write('PASS local native login presentation: visible initial form, registration/login switching and unchanged fields/actions; native sort DOM generation preserves anchors/query and avoids duplicate controls.\n');
 })().catch(e=>{console.error(e);process.exit(1);});

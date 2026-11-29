@@ -37,6 +37,15 @@
   }
   document.addEventListener('input',event=>{if(event.target.matches('#search-form input[name=w]'))event.target.setCustomValidity('');fieldChanged(event);});
   document.addEventListener('change',fieldChanged);
+  document.addEventListener('change',event=>{
+    if(event.target.id!=='sort-by-select')return;
+    const select=event.target,option=select.selectedOptions[0],anchor=document.getElementById(select.value);if(!anchor)return;
+    const mode=anchor.dataset.value,direction=option.dataset.sort;
+    if(['price','name'].includes(mode)){
+      const params=new URLSearchParams(location.search);params.set('preview_sort',mode==='name'&&direction==='asc'?'name':mode+'-'+direction);
+      location.href=prefix+document.body.dataset.previewRoute.split('?')[0]+'?'+params;
+    }else note('Bu sıralama gerçek KMK verisine ihtiyaç duyar. Yerel katalog yalnız ad ve fiyat sıralamasını destekler.');
+  });
   document.addEventListener('click',event=>{
     const a=event.target.closest('a,button');if(!a)return;
     if(a.closest('.offline-dialog')||a.matches('[data-op-menu], [data-op-close]'))return;

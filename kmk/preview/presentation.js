@@ -8,6 +8,21 @@
       choose((document.body.dataset.previewRoute||location.pathname).split('?')[0]==='/kayitol'?'.register':'.login');
       document.querySelectorAll('.filter-buttons[data-filter]').forEach(button=>button.addEventListener('click',event=>{event.preventDefault();choose(button.dataset.filter);}));
     });
+    // Only the observed inline DOM generator: no native collectData/API handler.
+    document.querySelectorAll('#catalog .sort-by').forEach(box=>{
+      if(box.querySelector('#sort-by-select'))return;
+      const select=document.createElement('select');select.id='sort-by-select';select.className='sort btn btn-default without-styles';select.setAttribute('aria-label','Sıralama');
+      select.append(new Option('Sıralama',''));
+      const anchors=[...box.querySelectorAll('a')];anchors.forEach((a,i)=>a.id='sort-by-'+i);
+      const current=new URLSearchParams(location.search).get('preview_sort');
+      anchors.filter(a=>a.dataset.value==='price').concat(anchors.filter(a=>a.dataset.value!=='price')).forEach(a=>{
+        ['asc','desc'].forEach(direction=>{
+          const option=new Option((a.querySelector('span')?.textContent||a.textContent).trim()+(direction==='asc'?' (Artan)':' (Azalan)'),a.id);option.dataset.sort=direction;
+          if(current===(a.dataset.value==='name'&&direction==='asc'?'name':a.dataset.value+'-'+direction))option.selected=true;
+          select.append(option);
+        });
+      });box.append(select);
+    });
     const jq=window.jQuery;if(!jq?.fn?.slick)return;
     const main=jq('.product-image-slider'),thumbs=jq('.product-image-slider-thumbnails');
     if(!main.length)return;

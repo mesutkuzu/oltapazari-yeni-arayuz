@@ -7,6 +7,11 @@
   const assetBase=new URL('../img/oltapazari/',themeScript?.src||new URL('/theme/progressive/js/oltapazari-v2.js',location.href)).href;
   function init() {
     if(document.body.classList.contains('op-v2'))return;
+    // Optional release scope uses observed KMK page classes, never customer/session data.
+    const scope=(themeScript?.getAttribute('data-op-page-classes')??'all').trim();
+    const allowed=scope.split(/[,\s]+/).filter(Boolean);
+    if(scope==='none')return;
+    if(scope!=='all'&&(!allowed.length||allowed.some(name=>!/^prg-[a-zA-Z0-9_-]+$/.test(name))||!allowed.some(name=>document.body.classList.contains(name))))return;
     const header=document.querySelector('header.header');
     const nativeNav=header?.querySelector('.primary');
     const search=header?.querySelector('#search-form');
@@ -21,7 +26,7 @@
     // Native source links remain untouched; only the newly built menus use canonical URLs.
     const verifiedRoutes={'/tekli-igneler':'/tekli-olta-igneleri','/uclu-igneler':'/uclu-olta-igneleri','/offset-igneler':'/offset-worm-igneleri','/assist-igneler':'/jigging-assist-igneleri'};
     const presentationHref=value=>{try{const path=canonicalPath(value),target=verifiedRoutes[path];if(!target)return value;const parsed=new URL(value,location.href),prefix=parsed.pathname.startsWith('/__kmk/')?parsed.pathname.slice(0,parsed.pathname.length-path.length):basePrefix;return prefix+target+parsed.search+parsed.hash;}catch{return value;}};
-    const findLink=(path)=>[...document.querySelectorAll('a[href]')].find(a=>canonicalPath(a.href)===path);
+    const findLink=(path)=>[...document.querySelectorAll('a[href]')].find(a=>{const href=a.getAttribute('href');return href&&!href.startsWith('#')&&!href.startsWith('javascript:')&&canonicalPath(a.href)===path;});
     const link=(source,label)=>{
       const a=document.createElement('a');a.href=presentationHref(source.getAttribute('href'));a.textContent=label||source.textContent.trim();return a;
     };
@@ -137,6 +142,17 @@
       if(source){const item=link(source,label);if(label==='Sepetim')item.dataset.opCart='';item.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+icons[symbol]+'"/></svg>');const active=label==='Favorilerim'?favoritePage:label==='Hesab\u0131m'?(document.body.classList.contains('prg-myAccount')||canonicalPath(location.href)===path)&&!favoritePage:canonicalPath(location.href)===path;if(active&&!currentMobileItem){item.setAttribute('aria-current','page');currentMobileItem=true;}if(label==='Kategoriler'){item.setAttribute('aria-controls',menu.id);item.setAttribute('aria-haspopup','dialog');item.setAttribute('aria-expanded','false');item.addEventListener('click',e=>{e.preventDefault();openMenu(item);});document.body.classList.add('op-bottom-categories');}mobile.append(item);}
     }
     document.body.append(mobile);
+    // Match reserved page space to the actual tab bar, including larger text/safe area.
+    if(typeof ResizeObserver==='function')new ResizeObserver(()=>{
+      const height=mobile.getBoundingClientRect().height;
+      if(height>0)document.documentElement.style.setProperty('--op-mobile-nav-height',height+'px');
+    }).observe(mobile);
+    const mainContent=document.querySelector('#main');
+    if(mainContent){
+      mainContent.tabIndex=-1;
+      const skip=document.createElement('a');skip.className='op-skip-link';skip.href='#main';skip.textContent='\u0130\u00e7eri\u011fe ge\u00e7';document.body.prepend(skip);
+    }
+
     // Mirror KMK's own cart count into its single mobile destination.
     const mobileCart=mobile.querySelector('[data-op-cart]')||mobile.querySelector('a[href*="/sepetim"]');
     if(mobileCart){
@@ -152,6 +168,19 @@
     const input=search.querySelector('input[name=w]');
     if(input){input.setAttribute('aria-label','\u00dcr\u00fcn, marka veya ma\u011faza ara');input.setAttribute('placeholder','\u00dcr\u00fcn, marka ara');}
     if(document.body.hasAttribute('data-preview-prefix'))search.addEventListener('submit',e=>{if(search.getAttribute('action'))return;const value=input?.value.trim();if(!value)return;e.preventDefault();location.href=basePrefix+'/arama?w='+encodeURIComponent(value);},true);
+    if(input&&!input.value.trim()&&canonicalPath(location.href)==='/arama'){
+      const query=new URL(location.href).searchParams.get('w');
+      if(query)input.value=query;
+    }
+    const newsletter=document.querySelector('#mail_data');
+    if(newsletter&&!newsletter.hasAttribute('aria-label')){
+      newsletter.setAttribute('aria-label','E-posta adresiniz');
+      newsletter.setAttribute('inputmode','email');newsletter.setAttribute('autocomplete','email');
+      const row=newsletter.closest('.op-newsletter-input');
+      if(row&&!document.querySelector('label[for="mail_data"]')){
+        const label=document.createElement('label');label.htmlFor='mail_data';label.className='op-field-label op-newsletter-label';label.textContent='E-posta adresiniz';row.before(label);row.classList.add('op-newsletter-labelled');
+      }
+    }
     search.querySelector('button')?.setAttribute('aria-label','Ara');
     document.querySelectorAll('#main .alert button.close').forEach(button=>{button.removeAttribute('aria-hidden');button.setAttribute('aria-label','Bildirimi kapat');});
     document.querySelectorAll('#main .form-item input,#main .form-item select,#main .form-item textarea').forEach(field=>{
@@ -164,6 +193,26 @@
       if(content){const heading=document.createElement('h1');heading.className='op-account-heading';heading.textContent=document.querySelector('#sidebar .main-menu li.active a')?.textContent.trim()||'Hesab\u0131m';content.prepend(heading);}
     }
     document.querySelectorAll('#main>.megaTab').forEach(e=>{if(!e.textContent.trim()&&!e.querySelector('a,button,input,select,textarea,img,iframe'))e.classList.add('op-empty-container');});
+    if(document.body.matches('.prg-login,.prg-register')){
+      const intro=document.querySelector('.page-header');intro?.classList.add('op-auth-intro');intro?.querySelector('h1')?.classList.add('op-sr');
+    }
+    // The contact page retains the site's own published destinations and native fields.
+    const contactPhone=document.querySelector('#contact-phone'),contactChat=document.querySelector('#contact-fax');
+    for(const [value,selector] of [[contactPhone,'#footer a[href^="tel:"]'],[contactChat,'#footer a[href*="wa.me/"]']]){
+      const source=document.querySelector(selector);
+      const digits=value?.textContent.replace(/\D/g,''),target=source?.getAttribute('href').replace(/\D/g,'');
+      if(value&&source&&digits?.length>=10&&target?.endsWith(digits.slice(-10))&&!value.querySelector('a')){
+        const anchor=link(source,value.textContent.trim());value.replaceChildren(anchor);
+      }
+    }
+    if(contactChat&&/whatsapp/i.test(contactChat.parentElement.querySelector('h6')?.textContent||'')){
+      const source=document.querySelector('#footer a[href*="wa.me/"] svg'),icon=contactChat.parentElement.querySelector('.big-icon');
+      if(source&&icon){const svg=source.cloneNode(true);svg.setAttribute('aria-hidden','true');icon.replaceChildren(svg);}
+    }
+    document.querySelectorAll('#reviews input[id]:not([type=hidden]),#reviews textarea[id]').forEach(field=>{
+      if(!field.placeholder||field.labels?.length)return;
+      const label=document.createElement('label');label.className='op-field-label';label.htmlFor=field.id;label.textContent=field.placeholder;field.before(label);
+    });
     const category=document.querySelector('#main .prg-category')||(document.body.classList.contains('prg-category')?document.querySelector('#main>.container'):null);
     if(category)category.classList.add('prg-category');
     if(category){
@@ -172,7 +221,9 @@
       if(filters){
         if(!filters.id)filters.id='op-category-filters';
         const control=document.createElement('button');control.type='button';control.className='op-filter-toggle';control.textContent='Kategoriler ve filtreler';control.setAttribute('aria-controls',filters.id);control.setAttribute('aria-expanded','false');filters.before(control);
-        control.addEventListener('click',()=>{const open=category.classList.toggle('op-filters-open');control.setAttribute('aria-expanded',String(open));control.textContent=open?'Filtreleri kapat':'Kategoriler ve filtreler';});
+        const setFilters=open=>{category.classList.toggle('op-filters-open',open);control.setAttribute('aria-expanded',String(open));control.textContent=open?'Filtreleri kapat':'Kategoriler ve filtreler';};
+        control.addEventListener('click',()=>setFilters(!category.classList.contains('op-filters-open')));
+        filters.addEventListener('keydown',event=>{if(event.key==='Escape'&&category.classList.contains('op-filters-open')&&matchMedia('(max-width:767px)').matches){event.preventDefault();setFilters(false);control.focus();}});
       }
     }
     document.querySelectorAll('.number-up,.number-down').forEach(a=>{if(!a.hasAttribute('aria-label'))a.setAttribute('aria-label',a.classList.contains('number-up')?'Adedi art\u0131r':'Adedi azalt');});
@@ -333,6 +384,22 @@
       content.querySelectorAll(':scope > .service').forEach(section=>{const row=section.querySelector(':scope > .products');if(row){row.classList.add('op-product-rail');row.tabIndex=0;row.setAttribute('aria-label',section.querySelector('h2')?.textContent||'\u00dcr\u00fcnler');}});
     }
     enhanceHomepage();
+    // Keep each existing destination and caption in one complete, named discovery card.
+    document.querySelectorAll('.storyCarousel .story,.storyCarouselDisiplinler .story').forEach(card=>{
+      const anchor=card.querySelector(':scope > a[href]'),caption=card.querySelector(':scope > p');
+      if(anchor&&caption&&!caption.querySelector('a,button,input,select,textarea')){
+        anchor.append(caption);anchor.classList.add('op-discovery-card');
+        anchor.setAttribute('aria-label',caption.textContent.replace(/\s+/g,' ').trim());
+        anchor.querySelector('img')?.setAttribute('alt','');
+      }
+    });
+    // Only presentation menus receive active state; source KMK menu handlers stay intact.
+    const current=new URL(location.href);
+    document.querySelectorAll('.op-v2-links a,.op-v2-menu a,.op-sidebar-tree a').forEach(anchor=>{
+      const target=new URL(anchor.href,location.href);
+      if(canonicalPath(anchor.href)===canonicalPath(current.href)&&target.search===current.search&&!target.hash)anchor.setAttribute('aria-current','page');
+    });
+
     // Keep KMK's campaign countdown (limit-offer/county) in every product card.
     // Moving it into the image only changes presentation; the source spans and data-end stay intact.
     function placeCountdowns(){
@@ -355,7 +422,7 @@
         const accountLinks=[...accountSidebar.querySelectorAll('a[href]')];
         if(accountLinks.length){
           const tabs=document.createElement('nav');tabs.className='op-account-tabs';tabs.setAttribute('aria-label','Hesap b\u00f6l\u00fcmleri');
-          const seen=new Set();accountLinks.forEach(a=>{const href=a.getAttribute('href');if(!href||href.startsWith('#')||seen.has(href))return;seen.add(href);const item=link(a,a.textContent.replace(/\s+/g,' ').trim()||a.title);if(a.closest('.active'))item.setAttribute('aria-current','page');tabs.append(item);});
+          const seen=new Set();accountLinks.forEach(a=>{const href=a.getAttribute('href');if(!href||href==='#'||seen.has(href))return;seen.add(href);const item=link(a,a.textContent.replace(/\s+/g,' ').trim()||a.title);if(a.closest('.active'))item.setAttribute('aria-current','page');tabs.append(item);});
           accountContent.before(tabs);
         }
       }
@@ -364,6 +431,8 @@
     document.querySelectorAll('.carousel-box').forEach(box=>{
       const rail=box.querySelector('.carousel');if(!rail)return;
       if(!rail.hasAttribute('tabindex'))rail.tabIndex=0;
+      const section=box.closest('.storyCarousel,.storyCarouselDisiplinler,.prg-home-AE,.prg-home-BE,.prg-home-ABI4');
+      rail.setAttribute('role','region');rail.setAttribute('aria-label',section?.querySelector('h2,.title')?.textContent.trim()||'\u00dcr\u00fcn ve kategori listesi');
       box.querySelectorAll('.next,.prev').forEach(button=>{
         button.classList.add('op-rail-control');
         if(!button.hasAttribute('aria-label'))button.setAttribute('aria-label',button.classList.contains('next')?'Sonraki \u00fcr\u00fcnler':'\u00d6nceki \u00fcr\u00fcnler');

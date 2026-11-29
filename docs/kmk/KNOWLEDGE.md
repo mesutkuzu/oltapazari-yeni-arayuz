@@ -124,3 +124,10 @@ Widget boyutu ve gezinme tekrarları KMK'nin tasarım sınırı olarak doğrulan
 ## Gerçek motorla tarayıcı önizlemesi
 
 Kullanıcı onaylı yerel Chrome eklentisi, tam `/preview?oltapazariyeni` altında doğrudan mağaza iframe’ine aynı kaynak tema CSS/JS’sini uygulayabiliyor. Gerçek KMK arama ve ürün geçişi bu yolla gözlendi; normal siteye uygulanmadığı Chrome’da kontrol edildi. Bu, sunucu önizleme seçim sorununu veya sunucudan güvenli yüklemeyi çözmez. Client başlangıç zamanı ile sunucudan include başlangıç zamanı aynı varsayılmaz. Son kapsam, testler ve açıklar BROWSER-PREVIEW.md içindedir.
+
+
+## Araştırma sonrası yeni sunum bulguları
+
+Güncel 20 rota/4 genişlik kaydı ve bileşen düzeltmeleri [UI-AUDIT.md](UI-AUDIT.md) içindedir. Kaynak `#sort-by-select`, temel `main.js` seçici dönüştürmesinden değil kategori sonundaki özel inline üreticiden gelir. Güvenli yerelde yalnız DOM üretimi yürütülür; gerçek sıralama/GET zinciri değiştirilmez. `img[data-src]` dış görseli indirildiyse sunucuda `src` kadar bu öznitelik de tam manifest URL'siyle yerelleştirilmelidir. Mobil sepetin eski mutlak fiyat/konum kuralları yeni grid kurallarından daha güçlü olabilir; yalnız yatay taşma testi bu örtüşmeleri yakalamaz.
+
+Kapsamı kapatan `data-op-page-classes="none"` ve gözlenmiş sayfa sınıflarıyla aşamalı açma ortak JS'de bulunur. Geçersiz/boş/eşleşmeyen listede DOM değişmez. Bu katman, pasif tema izolasyonu veya sunucu bağlama çözümü değildir. Ayrıntı [ROLLOUT-PLAN.md](ROLLOUT-PLAN.md).
