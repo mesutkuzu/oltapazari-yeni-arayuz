@@ -17,3 +17,17 @@ body[data-preview-mode=current] .carousel{display:flex!important;overflow:auto!i
 body[data-preview-mode=current] .carousel>.product{flex:0 0 200px;float:none}
 body[data-preview-mode=current] .carousel>.story{flex:0 0 160px;float:none}
 body[data-preview-mode=current] .caroufredsel_wrapper{height:auto!important;width:100%!important}
+.preview-toast{position:fixed;right:20px;bottom:24px;max-width:calc(100% - 40px);padding:14px 18px;border-radius:9px;background:#12384e;color:#fff;box-shadow:0 4px 24px #12384e30;z-index:9999;font:14px/1.5 OP Sans,Arial,sans-serif}
+.preview-cart-note{padding:12px 16px;border-radius:8px;background:#eef5f9;color:#315a72;font-size:14px;margin-bottom:20px}
+@media(max-width:600px){.preview-toast{bottom:82px;left:16px;right:16px;max-width:none}}
+.op-preview-favorites{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.op-preview-favorites>.product{width:100%!important;padding:0!important;min-width:0}
+.op-preview-favorites .add-wishlist{font:14px/1.5 OP Sans,Arial,sans-serif;min-height:44px;border:0;padding:10px;background:#edf4f8;color:#075e87;width:100%}
+@media(max-width:600px){.op-preview-favorites{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
+.preview-image-dialog{border:0;border-radius:12px;padding:48px 16px 16px;max-width:calc(100vw - 24px);width:900px;max-height:calc(100dvh - 24px);background:#fff}
+.preview-image-dialog::backdrop{background:#102c43d9}
+.preview-image-dialog>img{display:block;max-width:100%;height:calc(100dvh - 100px);max-height:850px;object-fit:contain;margin:auto}
+.preview-image-dialog>button{position:absolute;right:12px;top:8px;min-width:70px;min-height:36px;border:1px solid #c5d8e3;border-radius:6px;background:#fff;color:#12384e;font:14px OP Sans,Arial,sans-serif}
+/* Native login uses Isotope to reveal/filter these same boxes. No account request is made. */
+.filter-elements:has(#login-holder){display:flex;flex-wrap:wrap}
+.filter-elements:has(#login-holder)>.box[hidden]{display:none!important}

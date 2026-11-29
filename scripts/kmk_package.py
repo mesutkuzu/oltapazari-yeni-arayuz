@@ -21,6 +21,8 @@ def main():
         'fonts/op-dm-sans-latin-ext.woff2':ROOT/'assets/fonts/dm-sans-latin-ext.woff2',
         'fonts/DM-Sans-OFL.txt':ROOT/'assets/fonts/DM-Sans-OFL.txt',
     }
+    for name in ['hero-coast-v1.jpg','hero-lake-v1.jpg','hero-boat-v1.jpg']:
+        files['img/oltapazari/'+name]=ROOT/'assets/home'/name
     hashes={name:hashlib.sha256(source.read_bytes()).hexdigest() for name,source in files.items()}
     version=hashlib.sha256(json.dumps(hashes,sort_keys=True).encode()).hexdigest()[:12]
     release=ROOT/'kmk/release'/('candidate-'+version)

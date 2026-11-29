@@ -94,3 +94,20 @@ Altı mevcut kategori adresi kaynakta 404 döndü: `/tekli-igneler`, `/uclu-igne
 ## Sonraki araştırmada izlenecek sıra
 
 Önce ilgili kanıt dosyasını ve tarihini kontrol et; sonra resmî belgeyi ve bu hesaptaki gerçek alanı karşılaştır. Belgenin genel bir yeteneği anlatması, kurulumun aynı alanı sunması anlamına gelmez. İddiaları **panelde gözlendi**, **kaynak HTML'de gözlendi**, **dokümante**, **henüz doğrulanmadı** olarak ayır. API adresi, tema kopyası izolasyonu, mobil ayar veya özel şablon düzenleme yetkisi tahmin edilmez. Form ve işlem alanları değiştirilmeden önce sözleşme çıkarılır.
+
+## İkinci inceleme bulguları
+
+- Ana önizleme artık doğrudan site yollarını sunar; iframe/sürüm seçimi yalnız teknik `/__lab/` aracındadır. Prototipin panel dosyalarıyla aynı CSS/JS kullanma kuralı sürer.
+- Kaynakta `img[data-src]` kullanan geç yüklenen fotoğraflar da yakalanmalıdır. Bu eksik yüzünden 871 varlık ilk kopyada yoktu; toplam 1.792 varlığa tamamlandı. Yakalama/yerelleştirme/sunum bu alanı da destekler.
+- `/arama` normal kaynak referer'ı olmayan anonim GET'e `Site harici aramalar kabul edilmiyor` ekranı döndürür. Kaynak referer'ı eklenince normal HTML alınır. Böyle bir hata ekranı, arama sonucu yakalaması sayılmaz.
+- 310 kaynak durumun 307'sinde `#main` vardır. Hakkımızda, Destek Merkezi ve Satıcı Ol içerikleri kendi özel düzenini kullanır; `#main` yokluğu tek başına hata kanıtı değildir. Header arama yapısı yine gözlenir.
+- Özgün ürün galerisi `.product-image-slider` ve `.product-image-slider-thumbnails` seçicileriyle Slick kullanıyor. Kaynak `custom.js`: ana galeri fade, tek slayt, adaptiveHeight, infinite=false; küçükler dört, focusOnSelect, infinite=false ve karşılıklı asNavFor. Yerelde yalnız bu sunum kurulumu yürütülür; tam `custom.js` veya KMK işlem kodları yüklenmez.
+- İlk reponun üç slider görseli mevcut `assets/home/hero-*-v1.jpg` dosyalarıdır; yeni panel paketinde ayrı `img/oltapazari/` yoluna alınır. Vitrin bağlantıları tahmin edilmiş slug yerine kaynak av türü linklerinden türetilir.
+- Kaynak `#main > .container` flex kuralları yeni yan menü ızgarasıyla çakıştı; yalnız `.op-home-layout` özelinde açık ızgara ve pseudo-element temizliği gerekiyor. Boş flex çocuğu da görünür boşluk oluşturabiliyor.
+- Dolu sepetin gerçek HTML düzeni kullanıcı hesabından yalnız okundu; kişisel değerleri/olayları temizlenerek sekizinci yerel şablona alındı. Gerçek sepetin adedi, kuponu veya ürünü değiştirilmedi. Yerel deneme alışverişi gerçek stok/kargo/ödeme kanıtı değildir.
+
+### Kırık iğne menüsü adresleri için yeni kanıt
+
+Kaynak [üst kategori](https://www.oltapazari.com.tr/olta-igneleri-jigheadler) yan ağacında gerçek çocuk adresleri okundu ve anonim GET ile doğrulandı: `/tekli-olta-igneleri`, `/uclu-olta-igneleri`, `/offset-worm-igneleri`, `/jigging-assist-igneleri`, `/jighead-igneleri`, `/hazir-jigheadler`. İlk dört adres sırasıyla eski `/tekli-igneler`, `/uclu-igneler`, `/offset-igneler`, `/assist-igneler` menü aliaslarının karşılığıdır. Yeni üretilen menüler bunları kullanır; kaynak motorun anchorları değiştirilmez. Genel `/jigheadler` iki ayrı gerçek kategoriyle ilişkili olduğundan tekine tahminen yönlendirilmedi. `/sazan-igneleri` için de bu ağaçta aynı kapsamda kayıt doğrulanmadı.
+
+Bu altı kaynak durum ayrıca yakalandı; güncel toplam 316 sayfa, 1.817 varlıktır. Eski 404 kayıtları kaynak hatası olarak kalır; sunucuda düzeltilmiş sayılmaz.

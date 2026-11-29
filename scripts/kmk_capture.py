@@ -12,7 +12,7 @@ from bs4 import BeautifulSoup
 ROOT = Path(__file__).resolve().parents[1]
 BASE = 'https://www.oltapazari.com.tr'
 OUT = ROOT / '.local/kmk'
-HEADERS = {'User-Agent': 'Mozilla/5.0 (compatible; OltaPazariLocalPreview/1.0)'}
+HEADERS = {'User-Agent': 'Mozilla/5.0 (compatible; OltaPazariLocalPreview/1.0)', 'Referer': BASE+'/'}
 
 def fetch(url):
     response = requests.get(url, headers=HEADERS, timeout=40)
@@ -44,6 +44,8 @@ def main():
              '/magaza-sozlesmesi', '/desi-hesaplama', '/blog', '/teklif',
              '/indirimli-urunler', '/cok-satan-urunler', '/en-cok-goruntulenenler', '/yeni-gelenler',
              '/arama?w=shimano', '/arama?w=olmayanurunxyz']
+    # Canonical hook category paths observed in the parent category sidebar.
+    paths += ['/tekli-olta-igneleri', '/uclu-olta-igneleri', '/offset-worm-igneleri', '/jigging-assist-igneleri', '/jighead-igneleri', '/hazir-jigheadler']
     paths += [a['href'] for a in home.select('header .megamenu > a[href]')]
     paths += list(dict.fromkeys(a['href'] for a in home.select('.product-name a[href]')))[:10]
     paths += list(dict.fromkeys(a['href'] for a in home.select('.storeTitle a[href]')))[:5]
@@ -58,6 +60,8 @@ def main():
         soup = BeautifulSoup(r.content, 'html.parser')
         if not soup.body or len(soup.body.get_text(' ', strip=True)) < 50:
             raise ValueError('No substantial page body')
+        if soup.select_one('#loader #message') and 'Site harici aramalar' in soup.get_text():
+            raise ValueError('KMK external-search guard returned an error page')
         return path, r, soup
 
     with futures.ThreadPoolExecutor(max_workers=4) as pool:
@@ -75,7 +79,7 @@ def main():
                         links.append(href)
                         inventory.setdefault(href, a.get_text(' ', strip=True)[:160])
                 for e in soup.select('link[rel=stylesheet], img, script[src], source'):
-                    val = e.get('href') if e.name == 'link' else e.get('data-original') or e.get('src')
+                    val = e.get('href') if e.name == 'link' else e.get('data-original') or e.get('data-src') or e.get('src')
                     if val and not val.startswith('data:'):
                         url = local_url(val, response.url)
                         if url: assets.add(url.split('?')[0])

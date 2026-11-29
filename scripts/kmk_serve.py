@@ -6,10 +6,13 @@ import json
 import mimetypes
 from pathlib import Path
 import re
-from urllib.parse import urlsplit, unquote, urljoin
+from urllib.parse import urlsplit, unquote, urljoin, parse_qs, urlencode
 from bs4 import BeautifulSoup
 
 ROOT = Path(__file__).resolve().parents[1]
+import sys
+sys.path.insert(0,str(ROOT/'scripts'))
+import kmk_catalog
 CACHE = ROOT / '.local/kmk'
 MANIFEST = json.loads((CACHE / 'manifest.json').read_text()) if (CACHE / 'manifest.json').exists() else None
 
@@ -29,10 +32,28 @@ def rewrite_css(text, source):
         return 'url("/__missing-asset")'
     return re.sub(r'url\(([^)]+)\)', replace, text)
 
-def render(path, mode):
-    page = current_manifest()['pages'].get(path)
+def render(path, mode, prefix=None):
+    pages=current_manifest()['pages']
+    parsed=urlsplit(path);params=parse_qs(parsed.query,keep_blank_values=True)
+    dynamic=parsed.path=='/arama' or (parsed.query and parsed.path in pages and 'prg-category' in pages[parsed.path].get('bodyClasses',[]))
+    page = pages.get(('/balikcilik' if parsed.path=='/arama' else parsed.path) if dynamic else path)
     if not page: return None
     soup = BeautifulSoup((CACHE / page['file']).read_text(), 'html.parser')
+    if dynamic:
+        try: rows=kmk_catalog.select(params,'/balikcilik' if parsed.path=='/arama' else parsed.path)
+        except ValueError:rows=[]
+        products=soup.select_one('#main .content .products')
+        if products:
+            products.clear()
+            for product in rows[:48]:
+                card=BeautifulSoup(product['html'],'html.parser').select_one('.product')
+                if card:products.append(card)
+            if not rows:
+                empty=soup.new_tag('p',attrs={'class':'op-empty-results'});empty.string='Bu seçimle ürün bulunamadı. Farklı bir kelime veya filtre deneyebilirsin.';products.append(empty)
+            heading=soup.select_one('h1') or soup.new_tag('h1',attrs={'class':'op-catalog-heading'});query=params.get('w',params.get('s',['']))[0];heading.string=('“'+query+'” için ürünler') if query else page.get('title','Ürünler');
+            if not heading.parent:products.insert_before(heading)
+            count=soup.new_tag('p',attrs={'class':'op-catalog-count'});count.string=f'{len(rows)} ürün · Önizleme kataloğu';products.insert_before(count)
+            for element in soup.select('#main .pagination'):element.decompose()
     if page.get('fixture'):
         shell = BeautifulSoup((CACHE / MANIFEST['pages']['/']['file']).read_text(), 'html.parser')
         source_main = soup.select_one('#main')
@@ -43,7 +64,7 @@ def render(path, mode):
         if user: user.string = 'Örnek Kullanıcı'
         shell.title.string = page['title']
         soup = shell
-    prefix = '/__kmk/' + mode
+    if prefix is None: prefix = '/__kmk/' + mode
     # Site scripts can perform financial/account writes. They are evidence only here.
     # The production package does NOT contain this sanitizer or the offline runtime.
     for e in soup.select('script, iframe, object, embed, base, meta[http-equiv=refresh]'): e.decompose()
@@ -52,7 +73,7 @@ def render(path, mode):
             if attr.lower().startswith('on'): del e[attr]
         if e.get('type') == 'hidden' and re.search(r'token|csrf|session|password', e.get('name', ''), re.I):
             e['value'] = ''
-        for attr in ['src', 'href', 'action', 'poster', 'data-original']:
+        for attr in ['src', 'href', 'action', 'poster', 'data-original', 'data-src']:
             value = e.get(attr)
             if not value or value.startswith(('#', 'data:', 'mailto:', 'tel:')): continue
             if value.startswith('javascript:'):
@@ -78,10 +99,17 @@ def render(path, mode):
     for src in ['/kmk/preview/offline.css'] + (['/kmk/theme/oltapazari.css'] if mode == 'new' else []):
         soup.head.append(soup.new_tag('link', rel='stylesheet', href=src))
     # The same theme JS and CSS are loaded by the panel installation snippet.
-    if mode == 'new': soup.body.append(soup.new_tag('script', src='/kmk/theme/oltapazari.js'))
+    if mode == 'new':
+        for library in ['jquery-3.6.2.min.js','bootstrap-3.4.1.min.js','slick_image_gallery/js/slick.js']:
+            soup.head.append(soup.new_tag('script',src='/__asset/theme/progressive/component/'+library))
+        soup.body.append(soup.new_tag('script', src='/kmk/theme/oltapazari.js'))
+        soup.body.append(soup.new_tag('script', src='/kmk/preview/presentation.js'))
+        soup.body['data-preview-ui']='native-presentation'
+    if mode == 'new':soup.body.append(soup.new_tag('script',src='/kmk/preview/simulation.js'))
     soup.body.append(soup.new_tag('script', src='/kmk/preview/offline.js'))
     soup.body['data-preview-route'] = path
     soup.body['data-preview-mode'] = mode
+    soup.body['data-preview-prefix'] = prefix
     if page.get('fixture'):
         soup.body['data-preview-fixtures'] = json.dumps({v['sourcePath']: k for k, v in current_manifest()['pages'].items() if v.get('fixture')})
         soup.body['data-preview-source'] = page['sourcePath']
@@ -141,8 +169,26 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         parsed = urlsplit(self.path)
         path = unquote(parsed.path)
-        if path == '/':
+        if path == '/__lab/':
             return self.reply((ROOT / 'kmk/preview/index.html').read_bytes())
+        route = parsed.path + ('?' + parsed.query if parsed.query else '')
+        if path == '/' or not path.startswith(('/__', '/kmk/', '/assets/')):
+            pages=current_manifest()['pages']
+            fixtures={v.get('sourcePath'): k for k,v in pages.items() if v.get('fixture')}
+            source=fixtures.get(route,route)
+            if source in pages or path=='/arama' or (parsed.query and path in pages and 'prg-category' in pages[path].get('bodyClasses',[])):
+                return self.reply(render(source,'new',prefix=''))
+            return self.reply(('<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/kmk/preview/offline.css"><main class="offline-empty"><h1>Bu sayfanın yerel kaydı henüz yok.</h1><p>Canlı siteye istek gönderilmedi.</p><a href="/">Ana sayfaya dön</a></main></html>').encode(),status=404)
+        if path == '/__catalog':
+            products=[{k:v for k,v in item.items() if k not in ['html','routes']} for item in kmk_catalog.load()]
+            for item in products:
+                url=item['image']
+                if url.startswith('/'):item['image']='/__asset'+url
+                elif url in MANIFEST['assets']:item['image']='/__remote/'+Path(MANIFEST['assets'][url]).name
+            return self.reply(json.dumps(products,ensure_ascii=False).encode(),'application/json')
+        if path == '/__cart-template':
+            data=render('/__fixture/buyer-cart','new',prefix='')
+            return self.reply(data or b'No local cart template',status=200 if data else 404)
         if path == '/__manifest':
             manifest = current_manifest()
             summary = {'capturedAt': manifest['capturedAt'], 'pages': manifest['pages'], 'assetCount': len(manifest['assets']), 'errors': manifest['errors']}
@@ -155,7 +201,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(runtime.encode(),'text/javascript; charset=utf-8')
         if path == '/__compat/new/':
             soup=BeautifulSoup(render('/','new'),'html.parser')
-            for name in ['jquery-3.6.2.min.js','jquery-migrate-3.4.0.min.js','bootstrap-3.4.1.min.js','jquery.touchSwipe.min.js','jquery.carouFredSel-6.2.1-packed.js']:
+            for name in ['jquery-migrate-3.4.0.min.js','jquery.touchSwipe.min.js','jquery.carouFredSel-6.2.1-packed.js']:
                 soup.head.append(soup.new_tag('script',src='/__asset/theme/progressive/component/'+name))
             soup.body['data-preview-compat']='true'
             soup.body.append(soup.new_tag('script',src='/__compat-runtime.js'))
@@ -163,7 +209,8 @@ class Handler(BaseHTTPRequestHandler):
         match = re.match(r'^/__kmk/(new|current)(/.*)$', parsed.path)
         if match:
             route = match[2] + ('?' + parsed.query if parsed.query else '')
-            content = render(route, match[1])
+            aliases={v.get('sourcePath'):k for k,v in current_manifest()['pages'].items() if v.get('fixture')}
+            content = render(aliases.get(route,route) if match[1]=='new' else route, match[1])
             if content: return self.reply(content)
             safe = html.escape(route)
             return self.reply(('<!doctype html><html lang="tr"><meta charset="utf-8"><link rel="stylesheet" href="/kmk/preview/offline.css"><main class="offline-empty"><p>KMK ÖNİZLEME</p><h1>Bu durum henüz yakalanmadı.</h1><p><code>' + safe + '</code></p><p>Eksik sayfa başka bir sayfaymış gibi gösterilmez. Kaynak yakalama listesine bu adres eklenmelidir.</p><a href="/__kmk/' + match[1] + '/">Ana sayfaya dön</a></main></html>').encode(), status=404)
@@ -184,6 +231,10 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(b'', 'text/plain', 404)
         if path.startswith('/__concept/'):
             relative = path[len('/__concept/'):] or 'index.html'
+        elif path.startswith('/kmk/img/oltapazari/'):
+            name=path.rsplit('/',1)[-1]
+            if name not in ['hero-coast-v1.jpg','hero-lake-v1.jpg','hero-boat-v1.jpg']:return self.reply(b'Not found','text/plain',404)
+            relative='assets/home/'+name
         elif path.startswith('/kmk/fonts/op-'):
             relative = 'assets/fonts/' + path.rsplit('/', 1)[-1].removeprefix('op-')
         elif path.startswith(('/kmk/preview/', '/kmk/theme/', '/assets/fonts/')):

@@ -15,6 +15,7 @@ python3 scripts/kmk_package.py --theme-id progressive
 | `theme-files/css/oltapazari-v2.css` | İlgili temanın `css/` klasörü |
 | `theme-files/js/oltapazari-v2.js` | İlgili temanın `js/` klasörü |
 | `theme-files/fonts/op-dm-sans-*.woff2` | İlgili temanın `fonts/` klasörü |
+| `theme-files/img/oltapazari/hero-*-v1.jpg` | Üç özgün slider görseli; ilgili temanın `img/oltapazari/` klasörü |
 | `theme-files/fonts/DM-Sans-OFL.txt` | Font lisansı; fontlarla birlikte tutulur |
 | `header-append.html` | Doğrulanmış temaya özgü ortak header sonuna **eklenir** |
 
@@ -44,3 +45,9 @@ Eklenen include bloğunu kaldırıp önceki header HTML'ini geri yüklemek yeni 
 ## Yeni araştırma gerekebilecek noktalar
 
 Tema kopyasının dosya ve header izolasyonu; kurulumda CSS/JS ekleme için en uygun son yükleme noktası; font yükleme kabulü; farklı mağaza header'ı; Ajax ile yenilenen düğümlerin yeni sunum katmanına uyumu; eski carousel betiğinin ölçüleri. Bu noktalar tahminle tamamlanmış sayılmaz.
+
+## Yeni vitrinin yükleme ayrıntısı
+
+Üç fotoğraf da paketin parçasıdır. JS, kendi `src` adresinden tema kökünü türetir; kopya tema kimliği dosyaya sabitlenmez. Slider, kaynak ana sayfa banner/kategori yapısı tanındığında kurulur; özgün banner ve hedefleri daha aşağıda kalır. Bu sürümde slider metinleri ortak sunum JS'inde tanımlıdır; KMK Banner Yönetimi'ne kaydedilmiş kayıtlar oldukları iddia edilmez. Kaynak ürün, kategori, av türü ve satıcı verileri CMS/KMK'den gelir.
+
+Yerel `simulation.js`, `presentation.js`, yakalanmış kütüphaneler, kataloğun JSON'u ve temizlenmiş sepet şablonu yüklenmez. Üretimde galeri, oturum, favori, sepet, arama ve ödeme davranışının sahibi mevcut KMK'dir. Önizleme deneme alışverişi bu motorun kabul testi yerine geçmez.

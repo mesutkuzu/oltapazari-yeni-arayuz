@@ -8,7 +8,12 @@
     "test:customer": "node checks/kmk-account.cjs",
     "test:server": "python3 checks/kmk_server.py",
     "test": "node checks/filters.cjs && node checks/flows.cjs && node checks/storefront.cjs && node checks/account.cjs && node checks/homepage.cjs && node checks/sidebar.cjs && node checks/kmk-theme.cjs",
-    "package:kmk": "python3 scripts/kmk_package.py"
+    "package:kmk": "python3 scripts/kmk_package.py",
+    "test:home": "node checks/kmk-home.cjs",
+    "test:simulation": "node checks/kmk-simulation.cjs",
+    "test:helper": "python3 checks/deepseek_helper.py",
+    "helper:status": "python3 scripts/deepseek_helper.py status",
+    "test:presentation": "node checks/kmk-presentation.cjs"
   },
   "devDependencies": {
     "jsdom": "^27.4.0"

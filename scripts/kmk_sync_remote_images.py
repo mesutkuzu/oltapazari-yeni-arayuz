@@ -1,4 +1,4 @@
-"""Fetch only already-observed public catalog images from the existing image host."""
+"""Fetch already-observed public images, including KMK lazy image sources."""
 import concurrent.futures as futures
 import json
 import re
@@ -11,12 +11,15 @@ manifest=json.loads((OUT/'manifest.json').read_text())
 urls=set()
 for page in manifest['pages'].values():
     source=(OUT/page['file']).read_text()
-    for src in re.findall(r'<img\b[^>]*\bsrc=["\']([^"\']+)["\']',source,re.I):
+    for tag in re.findall(r'<img\b[^>]*>',source,re.I):
+      for src in re.findall(r'(?:^|\s)(?:src|data-src|data-original)=["\']([^"\']+)["\']',tag,re.I):
         url=urljoin('https://www.oltapazari.com.tr/',html.unescape(src))
-        if urlsplit(url).hostname=='oltapazari.bahtiyar.me':urls.add(url)
+        target=urlsplit(url)
+        if target.hostname=='oltapazari.bahtiyar.me':urls.add(url)
+        elif target.hostname in ['www.oltapazari.com.tr','oltapazari.com.tr'] and target.path.startswith(('/upload/','/theme/')):urls.add(target.path)
 def download(url):
     dest=asset_file(url)
-    if not (OUT/dest).exists():(OUT/dest).write_bytes(fetch(url).content)
+    if not (OUT/dest).exists():(OUT/dest).write_bytes(fetch(urljoin('https://www.oltapazari.com.tr/',url)).content)
     return url,dest
 added=0
 with futures.ThreadPoolExecutor(max_workers=4) as pool:
@@ -28,4 +31,4 @@ with futures.ThreadPoolExecutor(max_workers=4) as pool:
 (OUT/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2))
 public=json.loads((ROOT/'docs/kmk/capture-inventory.json').read_text());public['assetCount']=len(manifest['assets']);public['errors']=manifest['errors']
 (ROOT/'docs/kmk/capture-inventory.json').write_text(json.dumps(public,ensure_ascii=False,indent=2))
-print(json.dumps({'observedRemoteImages':len(urls),'added':added,'totalAssets':len(manifest['assets'])}))
+print(json.dumps({'observedImages':len(urls),'added':added,'totalAssets':len(manifest['assets'])}))

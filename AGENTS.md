@@ -12,3 +12,7 @@
 - Yerel HTTP sunucusu canlıya vekil sunucu olmamalı. Yazma işlemleri ve dış ağ kaynakları önizlemede kapalı kalmalı.
 - Bu iş için mevcut `codex/kmk-prototype` dalını kullan. Ana dal GitHub Pages yayınına bağlı olduğu için önizleme onayı almadan ana dala gönderme.
 - `node checks/kmk-theme.cjs` kaynak DOM sözleşmelerini denetler; `python3 checks/kmk_server.py` yerel sunucu sınırlarını denetler. Tarayıcı kontrolü için CUA kullan.
+
+- Kullanıcının son talebi: ana önizleme doğrudan canlı site gibi açılmalı; yeni/mevcut/önceki demo kontrolleri müşteri görünümünde bulunmamalı. `/__lab/` yalnız teknik tanı aracıdır. İlk reponun üç slider görseli kullanılmalı.
+- Yerel alışveriş simülasyonu `kmk/preview/simulation.js` altında kalır; gerçek KMK backend doğrulaması olarak sunulmaz ve panel paketine girmez.
+- Kullanıcı DeepSeek yardımcı kullanımını yetkilendirdi. Yalnız seçilen kamusal kod parçaları için `scripts/deepseek_helper.py` kullanılabilir; sonuçlar ana ajan tarafından doğrulanır. Anahtar/özel kaynak gönderilmez, tekrar döngüsü açılmaz.

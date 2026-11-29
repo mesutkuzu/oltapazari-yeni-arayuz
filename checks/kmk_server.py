@@ -45,7 +45,9 @@ class PreviewTests(unittest.TestCase):
             self.assertEqual(status,200);s=BeautifulSoup(data,'html.parser')
             self.assertFalse(s.select('iframe,object,embed'))
             self.assertTrue(all(not any(k.startswith('on') for k in e.attrs) for e in s.find_all(True)))
-            self.assertEqual([e['src'] for e in s.select('script[src]')],(['/kmk/theme/oltapazari.js'] if mode=='new' else [])+['/kmk/preview/offline.js'])
+            scripts=[e['src'] for e in s.select('script[src]')]
+            expected=['/__asset/theme/progressive/component/'+n for n in ['jquery-3.6.2.min.js','bootstrap-3.4.1.min.js','slick_image_gallery/js/slick.js']]+['/kmk/theme/oltapazari.js','/kmk/preview/presentation.js','/kmk/preview/simulation.js'] if mode=='new' else []
+            self.assertEqual(scripts,expected+['/kmk/preview/offline.js'])
             self.assertIn("connect-src 'self'",headers['Content-Security-Policy'])
             self.assertIn("form-action 'self'",headers['Content-Security-Policy'])
             self.assertNotIn('unsafe-inline',headers['Content-Security-Policy'].split('script-src')[1].split(';')[0])
@@ -71,6 +73,28 @@ class PreviewTests(unittest.TestCase):
         self.assertNotIn(b'$.ajax',runtime)
         self.assertNotIn(b'XMLHttpRequest',runtime)
         for src in scripts:self.assertEqual(self.request(src)[0],200,src)
+    def test_root_is_direct_storefront_and_local_assets_exist(self):
+        status,_,data=self.request('/')
+        self.assertEqual(status,200);soup=BeautifulSoup(data,'html.parser')
+        self.assertTrue(soup.select_one('header.header'))
+        self.assertFalse(soup.select('iframe'))
+        self.assertNotIn('Yeni tema',soup.get_text());self.assertNotIn('Önceki demo',soup.get_text())
+        self.assertEqual(soup.body['data-preview-prefix'],'')
+        for name in ['hero-coast-v1.jpg','hero-lake-v1.jpg','hero-boat-v1.jpg']:
+            self.assertEqual(self.request('/kmk/img/oltapazari/'+name)[0],200)
+    def test_local_search_has_results_and_no_results_without_upstream(self):
+        for query,expected in [('krill','KRILL'),('olmayanurunxyz','ürün bulunamadı')]:
+            status,_,data=self.request('/arama?w='+query)
+            self.assertEqual(status,200);soup=BeautifulSoup(data,'html.parser')
+            self.assertIn(expected,soup.select_one('#main').get_text())
+            self.assertNotIn('Site harici aramalar',soup.get_text())
+            if query=='krill':self.assertTrue(soup.select('#main .products>.product'))
+    def test_customer_aliases_use_sanitized_account_templates(self):
+        for route in ['/hesabim?bilgilerim','/__kmk/new/hesabim?bilgilerim']:
+            status,_,data=self.request(route);self.assertEqual(status,200)
+            soup=BeautifulSoup(data,'html.parser')
+            self.assertEqual(soup.body.get('data-preview-source'),'/hesabim?bilgilerim')
+            self.assertTrue(all(not e.get('value') for e in soup.select('#main input,#main textarea')))
     def test_all_declared_assets_exist(self):
         for file in module.MANIFEST['assets'].values():self.assertTrue((module.CACHE/file).is_file(),file)
     def test_authenticated_fixtures_have_no_upstream_handlers_or_values(self):

@@ -26,13 +26,13 @@ python3 scripts/kmk_capture.py
 python3 scripts/kmk_serve.py --port 4173
 ```
 
-[Tasarım laboratuvarı](http://127.0.0.1:4173/) mevcut/yeni görünüm, önceki demo, sayfa seçimi ve 320/390/768 px çerçevelerini sunar. [Doğrudan yeni tema](http://127.0.0.1:4173/__kmk/new/) ayrıca açılabilir.
+[Doğrudan site önizlemesi](http://127.0.0.1:4173/) ana adrestir. Çerçeve, sayfa seçimi, yeni/mevcut/önceki demo kontrolleri müşteri görünümünden kaldırıldı. Normal site yolları (`/olta-makineleri`, `/sepetim`, `/hesabim?bilgilerim`) aynı yerel sitede açılır. Teknik laboratuvar yalnız `/__lab/` adresinde tutulur; müşteri arayüzünden bağlantı verilmez.
 
 [Sunum bileşeni uyumluluk deneyi](http://127.0.0.1:4173/__compat/new/) yakalanmış jQuery, Migrate, Bootstrap, touchSwipe ve carouFredSel dosyalarını yerelden yükler. Özgün `main.js` içinden yalnız `carousel()` sunum fonksiyonu çalıştırılır. Bu, güvenli HTML önizlemesinden ayrı, dar kapsamlı bir çakışma deneyidir; KMK hesap/sepet/ödeme motorunu çalıştırmaz. CSP ve yazma engelleri burada da geçerlidir.
 
 Yakalama yalnız herkese açık GET istekleri yapar; çerez veya kimlik bilgisi kullanmaz. `.local/kmk` tekrar üretilebilir, Git'e girmez. Sunucu yalnız `127.0.0.1` dinler; ağ geçidi değildir. Site formu POST/PUT/PATCH/DELETE işlemleri 405 döner. Laboratuvarın ayrı yerel şablon içe aktarma aracı yalnız aynı origin'den JSON kabul eder; bu bir KMK yazma servisi değildir. Eksik sayfa, 404 ve açıklamayla görünür; başka sayfa gibi taklit edilmez.
 
-Girişli alıcıdan alınan yedi anonimleştirilmiş düzen örneği yalnız bu bilgisayardadır. Yeniden yakalama komutu kimlik doğrulamadığı için bunları yeniden oluşturmaz. Yeni hesap durumu gerektiğinde oturum tarayıcıda kullanıcı tarafından açılır; değerleri temizlenen şablon laboratuvarın içe aktarma alanından eklenir. Kimlik bilgileri veya çerezler araçlara aktarılmaz.
+Girişli alıcıdan alınan sekiz anonimleştirilmiş düzen örneği yalnız bu bilgisayardadır. Yeniden yakalama komutu kimlik doğrulamadığı için bunları yeniden oluşturmaz. Yeni hesap durumu gerektiğinde oturum tarayıcıda kullanıcı tarafından açılır; değerleri temizlenen şablon laboratuvarın içe aktarma alanından eklenir. Kimlik bilgileri veya çerezler araçlara aktarılmaz.
 
 `pnpm install` ardından `pnpm test` çalıştırılabilir. Paket: `python3 scripts/kmk_package.py --theme-id progressive`. Paket oluşturmak yayın yapmaz.
 
@@ -40,4 +40,14 @@ Sunucu sınırları için `python3 checks/kmk_server.py`; bu bilgisayardaki giri
 
 ## İddia sınırı
 
-Kaynak HTML, aynı CSS/JS ve korunan form sözleşmeleri **görünüm sadakatinin temeli**dir. Olağan önizlemede KMK'nin özgün betikleri çalıştırılmaz; ayrı uyumluluk deneyinde yalnız yukarıdaki sunum bileşenleri çalışır. Bu nedenle yerel görünüm tek başına tüm canlı betik çakışmalarını, oturum yetkilerini, stok/ödeme doğruluğunu veya tüm durumların birebirliğini kanıtlamaz. Açık kalan kanıtlar [kabul dosyasında](ACCEPTANCE.md) izlenir.
+Kaynak HTML, aynı CSS/JS ve korunan form sözleşmeleri **görünüm sadakatinin temeli**dir. Olağan önizlemede KMK işlem/oturum betikleri çalıştırılmaz. Yalnız yakalanmış jQuery, Bootstrap ve Slick sunum kütüphaneleri yerelden yüklenir; ürün galerisi özgün Slick seçenekleriyle başlatılır. Ayrı uyumluluk deneyinde carouFredSel de çalışır. Bu nedenle yerel görünüm tek başına tüm canlı betik çakışmalarını, oturum yetkilerini, stok/ödeme doğruluğunu veya tüm durumların birebirliğini kanıtlamaz. Açık kalan kanıtlar [kabul dosyasında](ACCEPTANCE.md) izlenir.
+
+## Yerel etkileşimlerin kapsamı
+
+`kmk/preview/simulation.js` yalnız örnek alışveriş durumunu bu tarayıcının ayrı `oltapazari-preview-shopping-v1` alanında tutar. Gerekli varyant seçimi, deneme sepetine ekleme, adet/toplam güncelleme, çıkarma ve örnek favoriler gösterilir. Dolu sepet, bu bilgisayarda temizlenmiş gerçek KMK düzenini kullanır; kargo, varyant fiyatı, indirim ve stok son doğrulaması simüle edilmiş sayılmaz. Ödeme/kupon/sipariş işlemleri açıkça durdurulur. Bu dosya ve örnek veriler panel paketine girmez.
+
+`/__catalog` yalnız yakalanmış kamusal kartlardan oluşan 86 ürünlük önizleme kataloğudur. Arama, ad/fiyat sıralaması ve fiyat aralığı bunun üzerinde çalışır. Tüm canlı ürünleri, satış/değerlendirme sıralamalarını veya KMK arama servisini temsil etmez. `python3 scripts/kmk_catalog.py` yerel indeksi ağ isteği yapmadan yeniler. Kaynak arama sayfaları KMK referer kontrolü nedeniyle ilk yakalamada hata ekranıydı; anonim GET isteğinin normal kaynak referer'ı eklenerek düzeltildi. `python3 scripts/kmk_refresh_metadata.py` hedefli yeniden yakalamadan sonra kamusal envanteri günceller.
+
+Ek kontroller: `node checks/kmk-home.cjs`, `node checks/kmk-simulation.cjs`, `python3 checks/deepseek_helper.py`. DeepSeek yardımcısı site veya KMK motoru parçası değildir; [geliştirme notu](../development/DEEPSEEK.md).
+
+Örnek müşteri geçişi giriş formuyla yerelde denenebilir; gerçek e-posta/parola gerekmez. Değerler saklanmaz/gönderilmez, yalnız örnek müşteri durumu tutulur. Kaynak login/register görünürlüğü yerel sunum kodunda taklit edilir; `node checks/kmk-presentation.cjs` bu davranışı ve korunan alanları denetler. Gerçek KMK kimlik doğrulamasının kanıtı değildir.

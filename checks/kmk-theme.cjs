@@ -20,6 +20,8 @@ const source=fs.readFileSync(path.join(root,'kmk/theme/oltapazari.js'),'utf8');
 assert(!/\b(fetch|XMLHttpRequest)\s*\(|\b(localStorage|sessionStorage)\s*[.[]/.test(source),'Theme must not implement upstream state or APIs');
 const fields=d=>[...d.querySelectorAll('form')].map(f=>({id:f.id,method:f.getAttribute('method'),action:f.getAttribute('action'),
   fields:[...f.querySelectorAll('input,select,textarea,button')].map(e=>({tag:e.tagName,id:e.id,name:e.getAttribute('name'),type:e.getAttribute('type'),value:e.getAttribute('value'),onclick:e.getAttribute('onclick'),onchange:e.getAttribute('onchange'),disabled:e.disabled,required:e.required}))}));
+// Accessible quantity labels are the only intended markup additions inside native product forms.
+const productMarkup=d=>[...d.querySelectorAll('[data-productsid]')].map(e=>e.outerHTML.replace(/ aria-label="Adedi (artır|azalt)"/g,''));
 let pages=0,enhanced=0;
 const offset=Number(process.env.KMK_TEST_OFFSET)-1;
 for(const [route,record] of entries.slice(offset,offset+10)){
@@ -32,13 +34,13 @@ for(const [route,record] of entries.slice(offset,offset+10)){
   w.matchMedia=()=>({matches:false});
   const before=fields(d);
   const hrefs=new Set([...d.querySelectorAll('a[href]')].map(a=>a.getAttribute('href')));
-  const products=[...d.querySelectorAll('[data-productsid]')].map(e=>e.outerHTML);
+  const products=productMarkup(d);
   const controls=[...d.querySelectorAll('[onclick],[onchange]')].map(e=>[e.getAttribute('onclick'),e.getAttribute('onchange')]);
   w.eval(source);d.dispatchEvent(new w.Event('DOMContentLoaded'));
   assert.deepEqual(fields(d),before,route+': native form contracts changed');
   const afterHrefs=new Set([...d.querySelectorAll('a[href]')].map(a=>a.getAttribute('href')));
   assert([...hrefs].every(h=>afterHrefs.has(h)),route+': native destination lost');
-  assert.deepEqual([...d.querySelectorAll('[data-productsid]')].map(e=>e.outerHTML),products,route+': product action data changed');
+  assert.deepEqual(productMarkup(d),products,route+': product action data changed');
   assert.deepEqual([...d.querySelectorAll('[onclick],[onchange]')].map(e=>[e.getAttribute('onclick'),e.getAttribute('onchange')]),controls,route+': native inline behavior changed');
   if(d.body.classList.contains('op-v2')){
     enhanced++;

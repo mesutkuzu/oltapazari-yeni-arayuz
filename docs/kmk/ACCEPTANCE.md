@@ -56,3 +56,35 @@ Test sonuçları ve ekran ölçümleri bu dosyanın devamına tarihli olarak ekl
 - Uyumluluk deneyi üretim paketine dahil değildir. Tam canlı çalışma zamanı, Ajax güncellemeleri ve kalan kritik işlemler için yukarıdaki açık maddeler geçerlidir.
 
 - Güncel panel aday paketi `54b33b336b02`: SHA-256 özetleri ve kaynak CSS/JS ile birebirliği doğrulandı. Önizleme kodları, özel şablonlar ve özgün KMK kütüphaneleri arşive alınmadı.
+
+## Kullanıcı geri bildirimi sonrası ikinci sürüm — 29 Kasım
+
+İlk sözleşme/taşma kontrolleri tasarım bütünlüğünü kanıtlamıyordu. Kullanıcı eksik sliderı, yanlış görselleri, bozuk blok yerleşimlerini ve laboratuvar ekranının müşteri deneyimini kapattığını bildirdi. Önceki hazır önizleme ifadesi tam işlev veya geçiş kabulü anlamına gelmemelidir.
+
+### Düzeltilen görünüm ve yerel akışlar
+
+- Ana adres doğrudan mağazadır. Sürüm seçimi, iframe ve laboratuvar başlığı müşteri görünümünden kaldırıldı. Teknik araç yalnız `/__lab/` adresinde, müşteri navigasyonunun dışındadır.
+- İlk reponun aynı kıyı/göl/tekne görselleriyle üç slayt. İleri/geri, noktalar, klavye ve duraklatma doğrulandı. Dokunma desteği uygulandı; gerçek iOS/Android cihazında henüz test edilmedi.
+- Kaynak kategorilerden iç içe, aranabilir menü ve masaüstü yan menüsü. Mevcut ana banner, yan kampanyalar, ürünler, markalar, bireysel ilanlar, rehber ve alt widget bağlantıları korunuyor.
+- Eski flex/clearfix kurallarının yeni grid içinde fazladan boşluk oluşturması, başlığın kırpılması ve yinelenmesi, küçük adet düğmeleri düzeltildi.
+- 871 eksik geç yüklenen varlık eklendi; ilk tamamlamada 1.792. Arama hata ekranı yerine gerçek kaynak HTML yakalandı. Örnek arama kataloğu ayrıca 86 doğrulanmış detay adresine dayanıyor; tüm canlı katalog değildir. Türkçe harf eşleme hatası `krill` → `KRILL` senaryosuyla düzeltildi.
+- Özgün Slick galerisinde resim değiştirme; yerel büyütme penceresinde 1000 px görsel aç/kapat tarayıcıda doğrulandı.
+- Kaynak giriş formu Isotope başlangıcı olmadan gizli kalıyordu. Yerel sunum kodu aynı login/register kutularını açıp kapatıyor; alan/action değiştirilmiyor. Örnek e-posta/parolayla yalnız yerel Örnek Kullanıcı hesabı açılıyor; değerler saklanmıyor veya gönderilmiyor. Bu gerçek kimlik doğrulama testi değildir.
+- Gerçek dolu sepet düzeni salt okunur incelenip temizlenmiş sekizinci yerel şablona alındı. Gerçek sepete dokunulmadı. Yerel örnekte varyant zorunluluğu, ekleme, 1 → 2 adet ile 180 → 360 TL, çıkarma/boşaltma ve ödeme engeli doğrulandı. Kargo/varyant fiyatı/indirim/stoğun son doğrulaması yoktur.
+- Yerel favoriye ekleme → müşteri listesinde görme → çıkarma senaryosu tarayıcıda geçti. Gerçek KMK favori servisine istek yapılmadı.
+
+### Güncel kontroller
+
+- `node checks/kmk-theme.cjs`: 316 kaynak sayfanın form, hedef, ürün işlem verisi ve olay sözleşmeleri geçti. Ürün alanı içindeki iki açık erişilebilir adet etiketi, izin verilen tek markup farkı olarak karşılaştırmadan ayıklanır; diğer işlem markup'ı aynen denetlenir.
+- `node checks/kmk-home.cjs`: üç özgün görsel, kaynak av türü hedefleri, tek zamanlayıcı, pause, noktalar, klavye, iç içe taksonomi ve korunan kampanyalar.
+- `node checks/kmk-presentation.cjs`: giriş içeriğinin açılması, login/register geçişi ve değişmeyen alan/action sözleşmeleri.
+- `node checks/kmk-simulation.cjs`: yerel varyant zorunluluğu, ekleme, gerçek sepet şablonu, adet/toplam ve ödeme engeli.
+- `node checks/kmk-account.cjs`: sekiz temizlenmiş alıcı/sepet düzeni.
+- `python3 checks/kmk_server.py`: 12 HTTP/izolasyon testi; düz root, özgün görseller, arama sonuç/boş durumları ve yerel sunum izin listesi dahil.
+- `python3 checks/deepseek_helper.py`: beş yardımcı sınır/istek kontrolü. DeepSeek siteye/panel paketine dahil değildir.
+- Tarayıcı: sekiz temel ekran × 320/390/768/1280 = 32 görünümde yatay sayfa taşması yoktu. Kategori/rehber/destek/hakkımızda ayrıca 320/768/1280'de tarandı. Kategori ve blog başlıkları takip düzeltmesinden sonra tek ve görünür. Anlık görsel yükleme geçişleri ayrı tutuldu; tüm canlı katalog görsellerinin doğrulandığı iddia edilmiyor.
+- Güncel aday paket `8be0cfb7e225`. Aynı CSS/JS, fontlar ve üç slider fotoğrafı içerir. Yerel simülasyon, teknik araçlar, özel şablonlar, API anahtarı ve KMK kütüphaneleri dışarıda kalır. SHA-256 ve dosya birebirliği doğrulandı.
+
+**Açık sınır:** ikinci sürüm de tam KMK işlem motorunun veya kusursuz üretim geçişinin kanıtı değildir. Stok/varyant, oturum, kupon/kargo/ödeme, kaynak hata adresleri, tema kopyası izolasyonu ve gerçek cihaz maddeleri geçerlidir. Canlı değişiklik yasağı sürüyor.
+
+- Ek kaynak doğrulaması: `/olta-igneleri-jigheadler` yan ağacı dört bozuk aliasın gerçek karşılığını gösterdi. Tekli/üçlü/offset/assist için yeni menüde doğru adresler kullanılıyor; asıl kaynak bağlantıları değiştirilmedi. Altı gerçek alt kategori anonim GET ile ayrıca yakalandı: toplam 316 sayfa, 1.817 varlık. Genel Jighead ve Sazan İğneleri aliasları için aynı kapsamda tek karşılık doğrulanmadı; kaynak kaydı açık.

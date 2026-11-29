@@ -12,7 +12,7 @@ python3 scripts/kmk_capture.py
 python3 scripts/kmk_serve.py --port 4173
 ```
 
-[Yerel tasarım laboratuvarı](http://127.0.0.1:4173/) üç görünümü karşılaştırır: yeni tema, mevcut KMK HTML yapısı ve önceki bağımsız demo. 310 kamusal sayfa ve 921 varlık yakalandı. Ayrıca girişli alıcı hesabından kişisel değerleri temizlenmiş yedi şablon bu bilgisayarda `.local/` altında tutuluyor; Git'e veya pakete girmiyor.
+[Doğrudan site önizlemesi](http://127.0.0.1:4173/) araç paneli veya tasarım sürümü seçimi olmadan açılır. Üç görselli slider, iç içe kategori ağacı, mobil filtreler, özgün Slick galerisi ve yerel deneme sepeti/favorileri sunar. 316 kamusal sayfa ve 1.817 varlık yakalandı. Kişisel değerleri temizlenmiş sekiz alıcı/sepet şablonu yalnız `.local/` içindedir. Arama önizlemesi, detay sayfası da yakalanmış 86 ürünü kullanır; canlı katalog veya sunucu testi değildir. Teknik karşılaştırma aracı yalnız `/__lab/` adresinde kalır ve müşteri ekranından bağlanmaz.
 
 Tema kaynakları `kmk/theme/` içindedir. `python3 scripts/kmk_package.py --theme-id progressive` aynı CSS/JS'den panel için aday dosya paketi üretir. Paket oluşturmak yayın yapmaz; tam canlı uyumluluk henüz doğrulanmadı. [Kabul dosyası](docs/kmk/ACCEPTANCE.md) kalan işleri gösterir.
 
