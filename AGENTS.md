@@ -22,3 +22,5 @@
 - Mobilde hesap/sepet/kategoriler alt navigasyonda birer kez bulunur; üstte tekrar edilmez. Masaüstünde mağaza/marka/rehber ana menüde, satıcı girişi üst yardımcı satırda kalır. Sol sütun yalnız kategori ağacıdır. Tüm widgetlar gerçek tarayıcıda tek tek incelenir; yalnız taşma/sözleşme testi görsel kabul sayılmaz.
 
 - 29 Kasım aktarımında `Header Özelleştir → Genel Üst Başlık` eki normal siteye de yansıdı ve geri alındı. Bu alan pasif tema kartında olsa da izole kabul edilmez; yeniden global include ekleme. Yeni tema dosyalarının ayrı olması ayar izolasyonunu kanıtlamaz. Önce `docs/kmk/HANDOFF.md` güncel durumunu oku; gerçek önizleme yükleme izolasyonu henüz açık.
+
+- Son canlı geri alma kontrolü: yeni include yokluğu tek başına yeterli değil. Header kaydı ortak üretilmiş üst bar çıktısını da değiştirdi; özgün aktif kaydı içeriğini değiştirmeden yeniden kaydederek geri alındı. Tam header + üst bar HTML eşitliği, tek `#menu-cart-data` ve gerçek tarayıcı görünümü birlikte kontrol edilir. Native Chrome'da URL/alan/düğme güncel AX'te doğrulanmadan eski indeksle işlem yapma. Ayrıntı HANDOFF.md son olay kaydı.

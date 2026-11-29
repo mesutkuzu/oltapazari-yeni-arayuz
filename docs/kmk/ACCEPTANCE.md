@@ -141,3 +141,24 @@ Bu kayıt önceki “henüz JavaScript aktarılmadı” durumunu günceller. CSS
 Header eki gerçek önizlemede `op-v2`, tek header ve tek arama formuyla çalıştı; ancak oturumsuz normal ana sayfa yanıtında da `/theme/oltapazariyeni/` include'u bulundu. **İzolasyon kabulü başarısız.** Özgün başlık kopyası ek olmadan geri kaydedildi. Son anonim GET: HTTP 200, `#search-form` mevcut, yeni tema include'u yok. Fotoğraflar henüz gerçek tarayıcıda doğru URL/görünümle kabul edilmedi; eski JPG yolları 200×200 yer tutucu döndürdü. Önizleme tamamlandı veya kusursuz geçişe hazır denmez.
 
 Bu tur: `node checks/kmk-theme.cjs` 316 kaynak sözleşmesi geçti; `node checks/kmk-home.cjs` ASCII güvenli ortak JS ve görsel override desteğiyle geçti. Bu kontroller canlı ödeme/oturum uyumu veya gerçek cihaz kabulü yerine geçmez.
+
+## Canlı üst barın eksik geri alınması ve onarımı — 29 Kasım 2026
+
+Kullanıcı ekran görüntüsünde daralmış arama ve üst yardımcı çubukta ikinci bir sepet bildirdi. Önceki “include yok, form var, HTTP 200” kontrolü eksik geri almayı tespit etmemişti; görsel kabul veya tam geri alma kanıtı sayılmamalı.
+
+Teşhiste:
+
+- Ana `header.header` HTML'i ilk yakalamayla aynıydı.
+- Etkin temanın `style.css`, `settings.css`, `component/main.js` dosyaları ve sayfada kullanılan bütün 21 tema stil dosyası yakalanmış eski kaynaklarla bayt düzeyinde aynıydı. Sorun bu dosyalara tasarım kodu yazılması değildi.
+- `#top-box` çıktısı ise değişmişti: özel sloganlı üst bar yerine varsayılan kur/telefon/sepet çubuğu üretilmişti. Sonuçta sayfada iki `#menu-cart-data` vardı. Özgün tasarım yalnız ana başlıkta bir tane içerir.
+- **Etkin Oltapazarı kaydının Genel Üst Bar alanında özgün 2.467 karakterlik şablon hâlâ duruyordu.** Gözlenen tokenlar `%userLogin%`, `%storeLogin%`, `%menuLink%`, `%topCurrencyData%` korundu. Alanın içeriği değiştirilmeden bu özgün kayıt yeniden kaydedildi; amaç yeni tasarım değil, ortak çıktıyı geri oluşturmaktı.
+
+Sonuç:
+
+- Ana sayfa, `/olta-makineleri` ve `/sepetim` için yeniden alınan anonim HTML'de üst bar ve ana header ilk kayıtla birebir aynı; `#menu-cart-data` sayısı 1; yeni tema include'u yok; HTTP 200.
+- Kullanıcının açık Chrome canlı sekmesi önbelleksiz yenilendi. Geniş arama alanı, geri gelen slogan ve üst çubukta ikinci sepetin kaldırılması ekran görüntüsünde doğrulandı. Bu kayıt tüm stok/ödeme/hesap işlemlerinin uçtan uca testi değildir.
+- Aktif tema seçimi değiştirilmedi; yeni üçüncü tema pasif kaldı. Ürün/sipariş/müşteri verisi düzenlenmedi. Destek sorusu gönderilmedi.
+
+**Geri alma kuralı:** Header özelleştirme kaydı, yalnız görünür alt bölümden fazlasının ortak üretilmiş çıktısını etkileyebilir. Veritabanındaki özgün alanın durması veya yeni include'un kaldırılması tüm üretilmiş üst bar/mağaza header çıktılarının geri döndüğünü kanıtlamaz. Etkin kaydın doğru tam şablonları ile önceki çıktılar karşılaştırılmalı; gerekirse özgün kayıt içeriği değiştirilmeden yeniden üretilmeli. Tam mekanizma KMK tarafından doğrulanmadan pasif kayıt üzerinden başka header denemesi yapılmaz.
+
+Özel karşılaştırma/yedek dosyaları `.local/kmk/incident-*` altında, Git dışında tutuldu. AX özetinin ilk 10.000 karakterini tam header yedeği olarak kullanma. Native Chrome'da kullanıcı sekme değiştirebilir: her eylemden hemen önce güncel AX'te URL, alan içeriği ve hedef düğme birlikte doğrulanmalı; beklenen alan yoksa eski indeksle tıklama yapılmamalı.

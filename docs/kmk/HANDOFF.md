@@ -2,6 +2,8 @@
 
 Son güncelleme: **29 Kasım 2026, Europe/Istanbul**. Bu dosya güncel durumun başlangıç noktasıdır. Eski tarihli kabul kayıtları tarihçedir; güncel tamamlanma durumu değildir.
 
+**Son olay düzeltmesi:** Önceki include geri alması üst barı tam geri döndürmemişti. Kullanıcı bildirimi üzerine özgün etkin kaydın üst bar çıktısı yeniden oluşturuldu; ana sayfa/kategori/sepet HTML eşitliği ve açık Chrome görünümü doğrulandı. Ayrıntılı olay kaydı dosyanın sonunda.
+
 ## Şu anki durum
 
 - Kullanıcı tüm yeni tasarımı yalnız [üçüncü temanın önizlemesine](https://www.oltapazari.com.tr/preview?oltapazariyeni) aktarmayı yetkilendirdi. Aktif tema değişimi yetkilendirilmedi. Normal müşteri deneyimi kapsamda; satıcı yönetimi sonraya bırakıldı.
@@ -106,3 +108,24 @@ Aynı **yeni anonim HTTP oturumunda** önce `/preview?oltapazariyeni`, sonra bu 
 Resmî [pazaryeri tema belgesi](https://www.kmk.net.tr/destek/pazaryeri-yazilimi/ayarlar/tema-ayarlari-nasil-yapilandirilir-ve-yonetilir) ve [online mağaza tema belgesi](https://www.kmk.net.tr/destek/online-magaza/ayarlar/tema-ayarlari-nasil-yapilir) yeniden incelendi. Kart, önizleme, tür ve dosya yönetimini anlatıyor; pasif kopyanın header/dosya kapsamını ve bu önizleme durumunun çözümünü açıklamıyor. Yalnız dokümandaki genel “tema” ifadesinden izolasyon sonucu çıkarılmaz.
 
 Son normal site kontrolü: HTTP 200, tek özgün header, arama formu mevcut ve yeni tema include'u yok. Kullanıcıya KMK desteğine somut teknik soru gönderme izni soruldu; yanıt gelmeden mesaj gönderilmez.
+
+## Canlı üst barın eksik geri alınması ve onarımı — 29 Kasım 2026
+
+Kullanıcı ekran görüntüsünde daralmış arama ve üst yardımcı çubukta ikinci bir sepet bildirdi. Önceki “include yok, form var, HTTP 200” kontrolü eksik geri almayı tespit etmemişti; görsel kabul veya tam geri alma kanıtı sayılmamalı.
+
+Teşhiste:
+
+- Ana `header.header` HTML'i ilk yakalamayla aynıydı.
+- Etkin temanın `style.css`, `settings.css`, `component/main.js` dosyaları ve sayfada kullanılan bütün 21 tema stil dosyası yakalanmış eski kaynaklarla bayt düzeyinde aynıydı. Sorun bu dosyalara tasarım kodu yazılması değildi.
+- `#top-box` çıktısı ise değişmişti: özel sloganlı üst bar yerine varsayılan kur/telefon/sepet çubuğu üretilmişti. Sonuçta sayfada iki `#menu-cart-data` vardı. Özgün tasarım yalnız ana başlıkta bir tane içerir.
+- **Etkin Oltapazarı kaydının Genel Üst Bar alanında özgün 2.467 karakterlik şablon hâlâ duruyordu.** Gözlenen tokenlar `%userLogin%`, `%storeLogin%`, `%menuLink%`, `%topCurrencyData%` korundu. Alanın içeriği değiştirilmeden bu özgün kayıt yeniden kaydedildi; amaç yeni tasarım değil, ortak çıktıyı geri oluşturmaktı.
+
+Sonuç:
+
+- Ana sayfa, `/olta-makineleri` ve `/sepetim` için yeniden alınan anonim HTML'de üst bar ve ana header ilk kayıtla birebir aynı; `#menu-cart-data` sayısı 1; yeni tema include'u yok; HTTP 200.
+- Kullanıcının açık Chrome canlı sekmesi önbelleksiz yenilendi. Geniş arama alanı, geri gelen slogan ve üst çubukta ikinci sepetin kaldırılması ekran görüntüsünde doğrulandı. Bu kayıt tüm stok/ödeme/hesap işlemlerinin uçtan uca testi değildir.
+- Aktif tema seçimi değiştirilmedi; yeni üçüncü tema pasif kaldı. Ürün/sipariş/müşteri verisi düzenlenmedi. Destek sorusu gönderilmedi.
+
+**Geri alma kuralı:** Header özelleştirme kaydı, yalnız görünür alt bölümden fazlasının ortak üretilmiş çıktısını etkileyebilir. Veritabanındaki özgün alanın durması veya yeni include'un kaldırılması tüm üretilmiş üst bar/mağaza header çıktılarının geri döndüğünü kanıtlamaz. Etkin kaydın doğru tam şablonları ile önceki çıktılar karşılaştırılmalı; gerekirse özgün kayıt içeriği değiştirilmeden yeniden üretilmeli. Tam mekanizma KMK tarafından doğrulanmadan pasif kayıt üzerinden başka header denemesi yapılmaz.
+
+Özel karşılaştırma/yedek dosyaları `.local/kmk/incident-*` altında, Git dışında tutuldu. AX özetinin ilk 10.000 karakterini tam header yedeği olarak kullanma. Native Chrome'da kullanıcı sekme değiştirebilir: her eylemden hemen önce güncel AX'te URL, alan içeriği ve hedef düğme birlikte doğrulanmalı; beklenen alan yoksa eski indeksle tıklama yapılmamalı.
