@@ -94,3 +94,15 @@ python3 scripts/kmk_package.py --theme-id oltapazariyeni --editor-files
 Son tarayıcı kontrolü: özgün kart yeşil etkin, mevcut kopya ve yeni üçüncü kart gri pasif. Geri alınmış KMK önizlemesinde `op-v2` yok, yeni tema include sayısı 0 ve özgün arama formu mevcut. Güncel paket adayı `ea677f40a63b`; manifest ortak header kullanımını BLOCKED olarak işaretler.
 
 Ek doğrulamalar: 12 yerel sunucu sınır testi ve 6 DeepSeek yardımcı sınır testi geçti. Paket dosya hash/korunan tema hedefleri/ortak header uyarısı doğrulandı. Ayrı DOM deneyinde üç WebP override değeri yeni tema kökünde doğru URL üretip üç slaytı korudu.
+
+## Ek teşhis: önizlemenin tema seçimi
+
+29 Kasım'daki devam incelemesinde yeni temanın bilgi ekranı yeniden okundu: tanımlayıcı `oltapazariyeni`, özellik `Site Teması`, tip `progressive`, durum `Pasif`; bu alanlar salt okunur/disabled. Tema kök dosya yöneticisi `Tema: oltapazariyeni` gösterdi; kökte 0 dosya, alt klasörler mevcut. Burada düzenlenebilir sunucu şablonu bulunduğu varsayılmaz.
+
+Aynı **yeni anonim HTTP oturumunda** önce `/preview?oltapazariyeni`, sonra bu sayfanın gerçek iframe hedefi `/default.asp` açıldı. Oturum çerezi otomatik korundu; değerleri kaydedilmedi/paylaşılmadı. İkinci yanıt yine `/theme/progressive/css/style.css` ve `/theme/progressive/component/main.js` içerdi. Bu, sorunun yalnız önceki girişli tarayıcı önbelleği olduğunu desteklemiyor. Kök nedenin tema türü, önizleme seçimi, sunucu şablonu veya KMK uygulama hatası olduğu henüz kesinleştirilmedi.
+
+Önizlemenin DOM'unda yalnız `default.asp` iframe'i var. Gözlenen kamusal `includes/system/preview/general.js` ekran boyutu ve demo çubuğunu yönetiyor; kullanıcıya açık tema seçim olayı `preview?` adresine yönleniyor. Kod okunması tema değiştiren gizli bir API çağırma izni değildir; URL/parametre varyantları tahmin edilerek denenmedi.
+
+Resmî [pazaryeri tema belgesi](https://www.kmk.net.tr/destek/pazaryeri-yazilimi/ayarlar/tema-ayarlari-nasil-yapilandirilir-ve-yonetilir) ve [online mağaza tema belgesi](https://www.kmk.net.tr/destek/online-magaza/ayarlar/tema-ayarlari-nasil-yapilir) yeniden incelendi. Kart, önizleme, tür ve dosya yönetimini anlatıyor; pasif kopyanın header/dosya kapsamını ve bu önizleme durumunun çözümünü açıklamıyor. Yalnız dokümandaki genel “tema” ifadesinden izolasyon sonucu çıkarılmaz.
+
+Son normal site kontrolü: HTTP 200, tek özgün header, arama formu mevcut ve yeni tema include'u yok. Kullanıcıya KMK desteğine somut teknik soru gönderme izni soruldu; yanıt gelmeden mesaj gönderilmez.
