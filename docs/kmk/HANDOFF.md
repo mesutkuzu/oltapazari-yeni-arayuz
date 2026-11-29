@@ -6,14 +6,14 @@ Son güncelleme: **29 Kasım 2026, Europe/Istanbul**. Bu dosya güncel durumun b
 
 ## Şu anki durum
 
-**Sunucuya dokunmayan yeni seçenek:** [Tarayıcı önizlemesi](BROWSER-PREVIEW.md) üreticisi ve DOM izolasyon testleri hazır; eklenti henüz kurulmadı. Gerçek KMK motorunun ürettiği sayfaya tasarımı yalnız yerel Chrome'da uygular. Sunucudaki önizleme sorununun çözüldüğü veya ayrı test veritabanı olduğu anlamına gelmez. Bu yöntem için eklenen son ortak JS yapılandırma alternatifi sunucuya yüklenmedi; aşağıdaki dosya hash'leri aktarım anının kaydıdır.
+**Sunucuya dokunmayan yeni seçenek:** [Tarayıcı önizlemesi](BROWSER-PREVIEW.md) üreticisi ve DOM izolasyon testleri hazır; kullanıcı onayıyla Chrome’a kuruldu. Güncel kaynak sürümü `a3c3c62764c3`; gerçek kontrol ve açıklar BROWSER-PREVIEW.md içinde. Gerçek KMK motorunun ürettiği sayfaya tasarımı yalnız yerel Chrome'da uygular. Sunucudaki önizleme sorununun çözüldüğü veya ayrı test veritabanı olduğu anlamına gelmez. Bu yöntem için eklenen son ortak JS yapılandırma alternatifi sunucuya yüklenmedi; aşağıdaki dosya hash'leri aktarım anının kaydıdır.
 
 - Kullanıcı tüm yeni tasarımı yalnız [üçüncü temanın önizlemesine](https://www.oltapazari.com.tr/preview?oltapazariyeni) aktarmayı yetkilendirdi. Aktif tema değişimi yetkilendirilmedi. Normal müşteri deneyimi kapsamda; satıcı yönetimi sonraya bırakıldı.
 - Üçüncü tema oluşturuldu: **Oltapazarı — Yeni Tasarım**, dosya tanımlayıcısı **`oltapazariyeni`**. Kart pasif bırakıldı. Mevcut `Oltapazarı` / `progressive` ve `Oltapazarı (Kopya)` / `kopya` kartları etkinleştirilmedi/değiştirilmedi.
 - Yeni CSS ve JS üçüncü temanın kendi dosya klasörüne kaydedildi. Üç özgün fotoğraf aynı klasöre yüklendi. **Dosya aktarımı, bağımsız önizleme izolasyonunun kanıtı değildir.**
 - Başlık alanına eklenen dosya bağlantıları gerçek önizlemede çalıştı; fakat sonraki **oturumsuz normal site GET** yanıtında da göründü. Bu nedenle başlık alanı bu yöntemle izole kabul edilmedi ve ek tamamen geri alındı.
 - Geri alma sonrası normal ana sayfa HTTP 200, özgün `#search-form` mevcut, `/theme/oltapazariyeni/` bağlantısı yok. **Yeni tasarımın güvenli KMK önizleme bağlantısı tamamlanmadı.** Yeni dosyalar sunucuda kalır; başlığa bağlı değildir.
-- `main` kullanıcının son tercihidir. GitHub Pages yayını KMK üretiminden ayrıdır. Eski `codex/kmk-prototype` dal şartı güncel değildir.
+- Bu oturumdaki yeni AGENTS.md talimatıyla çalışma dalı `codex/kmk-prototype` oldu; önceki main tarihçesi korundu. Yeni önizleme onayı olmadan main üzerine gönderilmez. GitHub Pages yayını KMK üretiminden ayrıdır.
 
 ## Hangi dosya ne yapıyor?
 
@@ -75,12 +75,12 @@ python3 scripts/kmk_serve.py --port 4173
 pnpm test
 python3 checks/kmk_server.py
 python3 checks/deepseek_helper.py
-python3 scripts/kmk_package.py --theme-id oltapazariyeni --editor-files
+python3 scripts/kmk_package.py --theme-id oltapazariyeni
 ```
 
 4173 zaten çalışıyorsa ikinci sunucu başlatma. Tarayıcıda [yerel önizleme](http://127.0.0.1:4173/) ve widget aracı kullanılır. Bu turda `kmk-theme.cjs` 316 kaynak sözleşmesini, `kmk-home.cjs` üç özgün slayt/gesture/ikon/menü davranışını geçti. Önceki tam test kayıtları ACCEPTANCE.md'de; bunlar gerçek ödeme, oturum veya cihaz kabulü değildir.
 
-`--editor-files` yalnız yeni izole dosya klasörü için `css/style.css` / `component/main.js` eşlemesi üretir; `progressive` ve `kopya` bu modda reddedilir. Paket hash'i tema tanımlayıcısını da içerir. Paket içindeki `header-append.html` **otomatik uygulanacak talimat değildir**: ortak header bulgusu nedeniyle bu yükleme noktası bloke edilmelidir.
+`--editor-files` seçeneği son incelemede engellendi: ortak tema bir sunum ekidir, özgün `css/style.css` / `component/main.js` yerine konamaz. Tarayıcı önizlemesi özgün KMK dosyalarını koruyarak çalışır. Önceki üçüncü pasif tema dosyaları bu tarihçedeki aktarım halindedir; bu oturumda panel yasağı nedeniyle değiştirilmedi. Gelecek yayın bunları doğrudan etkinleştiremez. Ayrı dosya paketi de izole bağlama doğrulanmadan uygulanmaz; `header-append.html` otomatik talimat değildir.
 
 ## Bundan sonra yapılacak iş
 
@@ -131,3 +131,9 @@ Sonuç:
 **Geri alma kuralı:** Header özelleştirme kaydı, yalnız görünür alt bölümden fazlasının ortak üretilmiş çıktısını etkileyebilir. Veritabanındaki özgün alanın durması veya yeni include'un kaldırılması tüm üretilmiş üst bar/mağaza header çıktılarının geri döndüğünü kanıtlamaz. Etkin kaydın doğru tam şablonları ile önceki çıktılar karşılaştırılmalı; gerekirse özgün kayıt içeriği değiştirilmeden yeniden üretilmeli. Tam mekanizma KMK tarafından doğrulanmadan pasif kayıt üzerinden başka header denemesi yapılmaz.
 
 Özel karşılaştırma/yedek dosyaları `.local/kmk/incident-*` altında, Git dışında tutuldu. AX özetinin ilk 10.000 karakterini tam header yedeği olarak kullanma. Native Chrome'da kullanıcı sekme değiştirebilir: her eylemden hemen önce güncel AX'te URL, alan içeriği ve hedef düğme birlikte doğrulanmalı; beklenen alan yoksa eski indeksle tıklama yapılmamalı.
+
+## Sonraki oturum için son durum — tarayıcı önizlemesi
+
+Kullanıcı yerel eklenti kurulumunu açıkça onayladı. Açık Chrome profiline yüklendi, gerçek yeni tema önizlemesinde görünüm çalışıyor. Normal site güncel eklenti açıkken önbelleksiz yenilendi ve özgün görünüm korundu. Gerçek KMK `misina` arama sonucu ve ürün geçişi görüldü; mobil eksik alt bağlantı düzeltildi. Mouse sürükleme tekrarında CUA zaman aşımı nedeniyle son jest kabulü açık; tüm widget/hesap/sepet/ödeme testleri tamamlandı denmez. Ayrıntı ve güncelleme/kapatma adımları BROWSER-PREVIEW.md içinde.
+
+Bu oturumun kullanıcı AGENTS talimatı panel yazmalarını yasaklar. Bu devam turunda sunucuya dosya/ayar yazılmadı. Eklenti ayrı motor veya test veritabanı değildir; gerçek işlemlere basma. Kullanıcı özellikle sürprizsiz hızlı geçiş istedi: sunucudan tema yükleme izolasyonu henüz kanıtlanmadığı açıkça söylendi. Bu çözülmeden anında yayına geçiş sözü verme.

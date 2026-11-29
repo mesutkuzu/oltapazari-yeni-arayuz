@@ -83,7 +83,7 @@ CSS kaynak HTML'i biçimlendirir; Bootstrap sütunlarını ve eski özel seçici
 
 [Sayfa Yönetimi](https://www.kmk.net.tr/destek/pazaryeri-yazilimi/icerikler/sayfa-yonetimi-nasil-yapilir): HTML içerik, sayfa görünümü, ilişkili içerikler ve SEO alanları var. Mevcut ürün/kategori/rehber adresleri korunacak; bağımsız demonun `#product` adresleri canlı SEO adresi yerine geçmez.
 
-[Site Ayarları](https://www.kmk.net.tr/destek/pazaryeri-yazilimi/ayarlar/site-ayarlari-nasil-yapilandirilir-ve-yonetilir): site durumuna, SEO'ya ve kod eklentilerine erişim tanımlanıyor. Eklentide kod, yerleşim, medya, sıra ve durum alanları bulunuyor. Bu alan global olabileceği için kopya temaya özel kullanım doğrulanmadan ekleme yapılmaz. Paneldeki gerçek eklenti alanları henüz salt okunur kontrol bekliyor.
+[Site Ayarları](https://www.kmk.net.tr/destek/pazaryeri-yazilimi/ayarlar/site-ayarlari-nasil-yapilandirilir-ve-yonetilir): site durumuna, SEO'ya ve kod eklentilerine erişim tanımlanıyor. Eklentide kod, yerleşim, medya, sıra ve durum alanları bulunuyor. Bu alan global olabileceği için kopya temaya özel kullanım doğrulanmadan ekleme yapılmaz. Paneldeki gerçek alanlar sonradan salt okunur incelendi; görülen formda tema/yalnız önizleme filtresi yoktu. Ayrıntı BROWSER-PREVIEW.md.
 
 ## Yerel kopyanın sadakati ve sınırı
 
@@ -120,3 +120,7 @@ Bu altı kaynak durum ayrıca yakalandı; güncel toplam 316 sayfa, 1.817 varlı
 ## Son yerel sunum bulgusu — 29 Kasım 2026
 
 Widget boyutu ve gezinme tekrarları KMK'nin tasarım sınırı olarak doğrulanmadı. Kaynak CSS'deki `.discountRate` alt konumu, `.product .actions` dar genişliği, rehberin sabit grid/max-height değerleri ve footer `.widget` yüzde genişlikleri yeni yerleşimi bozuyordu. Aynı tema CSS/JS dosyalarında bileşene özel kurallarla düzeltildi; form kimliği/adı/action/handler veya sunucu işlemi değiştirilmedi. Mobilde özgün üst hesap/sepet gizlenip aynı hedefler tek alt menüde sunulur. Yerel DOM sözleşmesi ve görsel sonuç, tam canlı KMK betikleriyle uyumun yerine geçmez. Son ölçüm ve sınırlar [kabul kaydında](ACCEPTANCE.md).
+
+## Gerçek motorla tarayıcı önizlemesi
+
+Kullanıcı onaylı yerel Chrome eklentisi, tam `/preview?oltapazariyeni` altında doğrudan mağaza iframe’ine aynı kaynak tema CSS/JS’sini uygulayabiliyor. Gerçek KMK arama ve ürün geçişi bu yolla gözlendi; normal siteye uygulanmadığı Chrome’da kontrol edildi. Bu, sunucu önizleme seçim sorununu veya sunucudan güvenli yüklemeyi çözmez. Client başlangıç zamanı ile sunucudan include başlangıç zamanı aynı varsayılmaz. Son kapsam, testler ve açıklar BROWSER-PREVIEW.md içindedir.

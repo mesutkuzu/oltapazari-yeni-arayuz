@@ -127,7 +127,13 @@
     const favoritePage=new URL(location.href).searchParams.has('favorilerim')||location.pathname.endsWith('/favorilerim');
     let currentMobileItem=false;
     for(const [path,label,symbol] of [['/','Ana sayfa','home'],['/balikcilik','Kategoriler','categories'],[accountPath,'Favorilerim','heart'],['/sepetim','Sepetim','bag'],[accountPath,accountLabel,'user']]){
-      const source=label==='Favorilerim'?document.querySelector('.sub-user-menu '+(accountPath==='/giris'?'.offline-account-menu':'.user-account-menu')+' a[href*="favorilerim"]')||[...document.querySelectorAll('.sub-user-menu a')].find(a=>a.textContent.trim()==='Favorilerim'&&a.closest(accountPath==='/giris'?'.offline-account-menu':'.user-account-menu')):findLink(path);
+      let source=label==='Favorilerim'?document.querySelector('.sub-user-menu '+(accountPath==='/giris'?'.offline-account-menu':'.user-account-menu')+' a[href*="favorilerim"]')||[...document.querySelectorAll('.sub-user-menu a')].find(a=>a.textContent.trim()==='Favorilerim'&&a.closest(accountPath==='/giris'?'.offline-account-menu':'.user-account-menu')):findLink(path);
+      // Guest-checkout runtime can remove the hidden account menus after page load.
+      // These buyer routes are verified KMK destinations, matching the native login gate.
+      if(!source&&(symbol==='heart'||symbol==='user')){
+        source=document.createElement('a');
+        source.href=basePrefix+(symbol==='heart'&&userLogged?'/hesabim?favorilerim':accountPath);
+      }
       if(source){const item=link(source,label);if(label==='Sepetim')item.dataset.opCart='';item.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+icons[symbol]+'"/></svg>');const active=label==='Favorilerim'?favoritePage:label==='Hesab\u0131m'?(document.body.classList.contains('prg-myAccount')||canonicalPath(location.href)===path)&&!favoritePage:canonicalPath(location.href)===path;if(active&&!currentMobileItem){item.setAttribute('aria-current','page');currentMobileItem=true;}if(label==='Kategoriler'){item.setAttribute('aria-controls',menu.id);item.setAttribute('aria-haspopup','dialog');item.setAttribute('aria-expanded','false');item.addEventListener('click',e=>{e.preventDefault();openMenu(item);});document.body.classList.add('op-bottom-categories');}mobile.append(item);}
     }
     document.body.append(mobile);
@@ -259,7 +265,7 @@
           if (announce) status.textContent = (index + 1) + ' / ' + slides.length + ': ' + String(slides[index]?.title || '').replace(/\n/g, ' ');
         }
 
-        hero.addEventListener('dragstart', (e) => { if (e.target.closest('img')) e.preventDefault(); });
+        hero.addEventListener('dragstart', (e) => { e.preventDefault(); });
         hero.addEventListener('pointerdown', (e) => {
           if (!e.isPrimary || e.button !== 0) return;
           dragging = true; swiped = false; startX = e.clientX; startY = e.clientY;

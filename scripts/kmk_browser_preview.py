@@ -27,7 +27,11 @@ def main():
 (() => {
   'use strict';
 ''' + policy_path.read_text() + '''
-  if (!isOltaPreviewFrame(window)) return;
+  if (!isOltaPreviewFrame(window)) {
+    if (document.defaultView.frameElement) console.info('[Olta preview] skipped iframe: ' + oltaPreviewFrameReason(window));
+    return;
+  }
+  console.info('[Olta preview] allowed iframe');
   if (!document.head || !document.body || document.body.classList.contains('op-v2')) return;
   if (document.querySelector('[data-op-browser-preview-style]')) return;
   const style = document.createElement('style');
@@ -35,7 +39,7 @@ def main():
   style.textContent = ''' + json.dumps(css, ensure_ascii=True) + ''';
   document.head.append(style);
   // Fail closed if the page's CSP prevents the local stylesheet.
-  if (!style.sheet) { style.remove(); return; }
+  if (!style.sheet) { style.remove(); console.info('[Olta preview] stylesheet blocked'); return; }
   const config = document.createElement('script');
   config.type = 'application/json';
   config.dataset.opThemeConfig = 'browser-preview';
@@ -46,7 +50,8 @@ def main():
 ''' + js + '''
   /* END SHARED THEME */
   config.remove();
-  if (!document.body.classList.contains('op-v2')) { style.remove(); return; }
+  if (!document.body.classList.contains('op-v2')) { style.remove(); console.info('[Olta preview] unrecognized layout'); return; }
+  console.info('[Olta preview] theme ready');
   document.documentElement.dataset.opBrowserPreview = ''' + json.dumps(version) + ''';
 })();
 '''
@@ -76,7 +81,7 @@ def main():
     (OUTPUT / 'source-hashes.json').write_text(json.dumps({
         'version': version, 'sources': hashes,
         'bundleSha256': hashlib.sha256(bundle.encode()).hexdigest(),
-        'installed': False,
+        'installsExtension': False,
         'scope': 'Only a direct storefront iframe under the exact new-theme preview URL',
     }, indent=2))
     (OUTPUT / 'README.txt').write_text(
@@ -91,7 +96,7 @@ def main():
         'Kapatma: eklentiyi devre dışı bırakıp önizlemeyi yenileyin.\n'
     )
     print(json.dumps({'directory': str(OUTPUT), 'version': version,
-                      'bundleBytes': len(bundle.encode()), 'installed': False}))
+                      'bundleBytes': len(bundle.encode()), 'installsExtension': False}))
 
 
 if __name__ == '__main__':

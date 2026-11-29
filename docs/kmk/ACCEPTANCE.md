@@ -162,3 +162,13 @@ Sonuç:
 **Geri alma kuralı:** Header özelleştirme kaydı, yalnız görünür alt bölümden fazlasının ortak üretilmiş çıktısını etkileyebilir. Veritabanındaki özgün alanın durması veya yeni include'un kaldırılması tüm üretilmiş üst bar/mağaza header çıktılarının geri döndüğünü kanıtlamaz. Etkin kaydın doğru tam şablonları ile önceki çıktılar karşılaştırılmalı; gerekirse özgün kayıt içeriği değiştirilmeden yeniden üretilmeli. Tam mekanizma KMK tarafından doğrulanmadan pasif kayıt üzerinden başka header denemesi yapılmaz.
 
 Özel karşılaştırma/yedek dosyaları `.local/kmk/incident-*` altında, Git dışında tutuldu. AX özetinin ilk 10.000 karakterini tam header yedeği olarak kullanma. Native Chrome'da kullanıcı sekme değiştirebilir: her eylemden hemen önce güncel AX'te URL, alan içeriği ve hedef düğme birlikte doğrulanmalı; beklenen alan yoksa eski indeksle tıklama yapılmamalı.
+
+## Kullanıcı onaylı Chrome eklentisi kontrolü — 29 Kasım 2026
+
+Yerel eklenti kuruldu; gerçek KMK önizlemesinde masaüstü ana sayfa ve mobil çerçeve görüldü. Mobil alt bağlantıların 3’e düşmesi kaynak hedef tamamlama ile düzeltildi; beş öğe yeniden görüldü. Gerçek `misina` araması → tek KMK sonucu → Seaguar ürün sayfası geçişi aynı iframe içinde doğrulandı. Eklenti açıkken normal site önbelleksiz yenilendi ve özgün görünüm korundu. Bu turda panel veya alışveriş/hesap kaydı yapılmadı.
+
+DOM bağlam izolasyonu, aynı ortak tema, gömülü üç fotoğraf, normal sayfa byte eşitliği, kaynak arama formu, eksik kaynak hesap bağlantıları ve yinelenmeyen etkinleştirme testleri geçti. Slider klavye 1 → 2 ve göl fotoğrafı görüldü. Son mouse jest tekrarı CUA zaman aşımı nedeniyle kabul edilmedi; gerçek dokunmatik cihaz yok. KMK mobil çerçevesinin dış ekrandan taşması ayrıca kaydedildi. Tam canlı widget/akış kabulü ve sunucudan güvenli yükleme hâlâ açık; sürprizsiz tek adımlı yayına geçiş hazır değildir. Ayrıntı BROWSER-PREVIEW.md.
+
+Aktarım paketi ek koruması: `--editor-files` artık reddedilir. Bu seçenek sunum CSS/JS’sini özgün `style.css`/`main.js` yerine koyabildiğinden, özgün çalışma zamanı korunan eklenti testiyle eşdeğer değildi. Paket yalnız ayrı `oltapazari-v2.css/js` dosyalarını üretir ve KMK temel CSS/JS’nin korunmasını şart koşar. Üçüncü pasif temanın geçmiş aktarımı otomatik etkinleştirme için hazır sayılmaz; panelde düzeltme yapılmadı.
+
+Son kaynak doğrulaması: `node checks/kmk-theme.cjs` 316/316, `node checks/kmk-home.cjs`, `node checks/kmk-browser-preview.cjs` ve sekiz düzenli `node checks/kmk-account.cjs` geçti. Ayrı dosya paketinin SHA-256 değerleri doğrulandı; `--editor-files` reddi ayrıca sınandı. Bu sonuçlar açık gerçek cihaz/işlem/yükleme maddelerini kapatmaz.

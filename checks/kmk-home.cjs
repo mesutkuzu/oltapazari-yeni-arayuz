@@ -15,6 +15,9 @@ assert([...hero.querySelectorAll('.op-hero-primary')].every(a=>a.getAttribute('h
 assert.equal(hero.querySelectorAll('button').length,0,'Hero must not contain arrow, dot or pause buttons');
 assert.equal(timers.size,0,'Hero is controlled by gestures, without autoplay');
 assert.equal(hero.querySelectorAll('.op-hero-dot').length,3);
+const nativeDrag = new w.MouseEvent('dragstart',{bubbles:true,cancelable:true});
+hero.querySelector('.op-hero-primary').dispatchEvent(nativeDrag);
+assert(nativeDrag.defaultPrevented,'Native link dragging must not cancel the slider gesture');
 function pointer(type,x,y,extra={}) {
   const event=new w.MouseEvent(type,{bubbles:true,cancelable:true,clientX:x,clientY:y,button:0,buttons:1,...extra});
   Object.defineProperties(event,{isPrimary:{value:true},pointerType:{value:extra.pointerType||'touch'},pointerId:{value:1}});

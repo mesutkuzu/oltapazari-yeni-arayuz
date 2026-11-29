@@ -615,7 +615,7 @@ body.op-v2{--op-blue:#075e87;--op-navy:#12384e;--op-ink:#183749;--op-muted:#5267
 .op-hero-dot{display:block;width:6px;height:6px;border-radius:5px;background:#ffffff75;transition:width .15s}
 .op-hero-dot[aria-current=true]{width:20px;background:#fff}
 .op-hero img{-webkit-user-drag:none;user-select:none}
-.op-hero{cursor:grab}
+.op-hero{cursor:grab;-webkit-user-select:none;user-select:none}
 .op-hero a{cursor:pointer}
 .op-hero.op-dragging{cursor:grabbing;user-select:none}
 @media(max-width:600px){.op-v2 .op-hero-slide{min-height:300px!important;padding:20px 18px 34px!important}.op-v2 .op-hero>.op-hero-dots{left:18px;bottom:14px}}

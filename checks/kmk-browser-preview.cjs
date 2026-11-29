@@ -8,8 +8,9 @@ const policyContext = { URL };
 vm.runInNewContext(fs.readFileSync(path.join(root, 'kmk/browser-preview/policy.js'), 'utf8'), policyContext);
 const allows = policyContext.isOltaPreviewFrame;
 function frame(parentUrl, ownUrl = 'https://www.oltapazari.com.tr/default.asp') {
-  const top = { location: { href: parentUrl } };
-  return { parent: top, top, location: { href: ownUrl } };
+  const parentDocument = { location: { href: parentUrl }, defaultView: { frameElement: null } };
+  const frameElement = { ownerDocument: parentDocument, closest() { return this; } };
+  return { document: { defaultView: { frameElement } }, location: { href: ownUrl } };
 }
 const expected = 'https://www.oltapazari.com.tr/preview?oltapazariyeni';
 assert(allows(frame(expected)));
@@ -21,11 +22,15 @@ assert(!allows(frame('https://example.com/preview?oltapazariyeni')));
 assert(!allows(frame(expected, 'https://www.oltapazari.com.tr/includes/payment.asp')));
 assert(!allows(frame(expected, 'https://www.oltapazari.com.tr/OAsystem/fileManager.asp')));
 assert(!allows(frame(expected, 'https://www.oltapazari.com.tr.evil.example/default.asp')));
-const normal = frame(expected); normal.parent = normal; normal.top = normal;
+const normal = frame(expected); normal.document.defaultView.frameElement = null;
 assert(!allows(normal));
-const nested = frame(expected); nested.parent = { location: { href: expected } };
+const nested = frame(expected); nested.document.defaultView.frameElement.ownerDocument.defaultView.frameElement = {};
 assert(!allows(nested));
-const inaccessible = frame(expected); Object.defineProperty(inaccessible.parent, 'location', { get() { throw Error('cross origin'); } });
+const wrongContainer = frame(expected); wrongContainer.document.defaultView.frameElement.closest = () => null;
+assert(!allows(wrongContainer));
+const shadowedParent = frame(expected); shadowedParent.parent = { unrelatedPageVariable: true };
+assert(allows(shadowedParent), 'Page-owned parent alias must not defeat the DOM frame check');
+const inaccessible = frame(expected); Object.defineProperty(inaccessible.document.defaultView, 'frameElement', { get() { throw Error('cross origin'); } });
 assert(!allows(inaccessible));
 
 const out = path.join(root, 'kmk/release/browser-preview-extension');
@@ -47,7 +52,7 @@ assert(!/\b(?:fetch|XMLHttpRequest|localStorage|sessionStorage|sendBeacon|eval)\
   const before = plain.serialize(); plain.window.eval(bundle);
   assert.equal(plain.serialize(), before); plain.window.close();
 
-  const outer = new JSDOM('<iframe src="https://www.oltapazari.com.tr/default.asp"></iframe>',
+  const outer = new JSDOM('<div id="demo-iframe-holder"><iframe src="https://www.oltapazari.com.tr/default.asp"></iframe></div>',
     { url: expected, runScripts: 'outside-only', pretendToBeVisual: true });
   const child = outer.window.document.querySelector('iframe').contentWindow;
   child.document.open(); child.document.write(html); child.document.close();
@@ -55,10 +60,18 @@ assert(!/\b(?:fetch|XMLHttpRequest|localStorage|sessionStorage|sendBeacon|eval)\
   child.matchMedia = () => ({ matches: false });
   child.HTMLDialogElement.prototype.showModal = function() { this.open = true; };
   child.HTMLDialogElement.prototype.close = function() { this.open = false; };
+  // Reproduce the live guest-checkout state: native runtime removes login-only menus.
+  child.document.querySelectorAll('.sub-user-menu .offline-account-menu, .sub-user-menu .login-menu').forEach(x => x.remove());
+  [...child.document.querySelectorAll('a[href]')].filter(x => new URL(x.href).pathname === '/giris').forEach(x => x.remove());
   const form = child.document.querySelector('#search-form');
   const formBefore = form.outerHTML;
   child.eval(bundle);
   assert(child.document.body.classList.contains('op-v2'));
+  const mobile = child.document.querySelector('.op-mobile-nav');
+  assert.equal(mobile.children.length, 5, 'Guest checkout must retain all five mobile destinations');
+  assert.equal(new URL([...mobile.children].find(x => x.textContent === 'Favorilerim').href).pathname, '/giris');
+  assert.equal(new URL(mobile.lastElementChild.href).pathname, '/giris');
+
   assert.equal(child.document.querySelectorAll('[data-op-browser-preview-style]').length, 1);
   assert.equal(child.document.querySelectorAll('.op-hero-slide').length, 3);
   assert([...child.document.querySelectorAll('.op-hero-slide img')].every(x => x.src.startsWith('data:image/jpeg;base64,')));
