@@ -1,4 +1,4 @@
-name: KMK static preview
+name: November 8 interface preview
 
 on:
   push:
@@ -19,23 +19,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
-      - name: Install capture dependencies
-        run: python -m pip install -r requirements-kmk.txt
-      - name: Capture public KMK pages
-        run: python scripts/kmk_capture.py
-      - name: Build public preview catalog
-        run: python scripts/kmk_catalog.py
-      - name: Export static preview
-        run: python scripts/kmk_export_static.py --base-path "/${GITHUB_REPOSITORY#*/}/"
+          fetch-depth: 0
+      - name: Prepare exact November 8 static interface
+        run: |
+          mkdir -p _site
+          git archive 4b779da5186fd136dda21087923c31e2e01d32f9 | tar -x -C _site
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: _site
 
   deploy:
     needs: build
